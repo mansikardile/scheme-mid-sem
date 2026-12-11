@@ -37,7 +37,7 @@ aws lightsail push-container-image \
   --region ap-southeast-2
 ```
 
-Then update the Lightsail container deployment to use the new `:scheme-sathi.latest.<N>` image tag via the Lightsail console (keeping existing environment variables intact) or `aws lightsail create-container-service-deployment`.
+Then update the Lightsail container deployment to use the new `:scheme-sathi.latest.<N>` image tag via the Lightsail console (keeping existing environment variables intact) or `aws lightsail create-container-service-deployment` with `healthCheck.intervalSeconds = 5` (`healthyThreshold: 2`, `timeoutSeconds: 3`) for faster ~10s health-check activation.
 
 ### Optional: CloudFront CDN (Always Free up to 1 TB/mo)
 If you want to reduce India → Sydney latency on static assets using CloudFront, first open a quick verification ticket in **AWS Support** to enable CloudFront on this account (`Your account must be verified before you can add new CloudFront resources`), then point a CloudFront distribution at `scheme-sathi.9tspf1vpsezay.ap-southeast-2.cs.amazonlightsail.com` (`CachingOptimized` on `/assets/*`, `CachingDisabled` + `AllViewerExceptHostHeader` on `/api/*` and default).
