@@ -21,13 +21,25 @@ import {
   BadgeCheck,
   Award,
   GraduationCap,
-  Clock
+  Clock,
+  BellRing,
+  BellOff,
+  CalendarPlus,
+  Mail
 } from 'lucide-react';
 import { schemeService } from '../services/schemeService';
 import { evaluateSchemeEligibility, calculateTotalPotentialBenefit } from '../utils/matchingEngine';
 import type { CategoryType, MatchResult, UserProfile } from '../types';
 import { storageService } from '../lib/supabase';
 import { SchemeDetailModal } from './SchemeDetailModal';
+import {
+  downloadSchemeCalendarReminder,
+  getNotificationPrefs,
+  requestBrowserNotificationPermission,
+  sendBrowserNotification,
+  sendSchemeEmailAlert,
+  setNotificationPrefs,
+} from '../services/notificationService';
 
 interface DashboardProps {
   user: UserProfile;
@@ -68,6 +80,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
   const [selectedSchemeForModal, setSelectedSchemeForModal] = useState<MatchResult | null>(null);
   const [visibleCount, setVisibleCount] = useState<number>(24);
   const [matchViewMode, setMatchViewMode] = useState<'strictly_eligible' | 'all'>('strictly_eligible');
+  const [notifyOnSave, setNotifyOnSave] = useState<boolean>(() => getNotificationPrefs().browserAlertsOnSave);
+  const [notifyBanner, setNotifyBanner] = useState<string | null>(null);
 
   // Load saved schemes on mount
   React.useEffect(() => {
@@ -184,13 +198,45 @@ export const Dashboard: React.FC<DashboardProps> = ({
 
   const handleToggleSave = async (schemeId: string) => {
     let updated: string[];
-    if (savedSchemeIds.includes(schemeId)) {
+    const isAdding = !savedSchemeIds.includes(schemeId);
+    if (!isAdding) {
       updated = savedSchemeIds.filter(id => id !== schemeId);
     } else {
       updated = [...savedSchemeIds, schemeId];
     }
     setSavedSchemeIds(updated);
     await storageService.saveSavedSchemes(user.id, updated);
+
+    if (isAdding && notifyOnSave) {
+      const targetScheme = schemeService.getSchemeById(schemeId);
+      if (targetScheme) {
+        await sendBrowserNotification(
+          `Scheme Shortlisted: ${targetScheme.title}`,
+          `Benefit: ${targetScheme.financialBenefitText} • Deadline: ${targetScheme.deadline || 'Ongoing'}`
+        );
+      }
+    }
+  };
+
+  const handleToggleBrowserAlerts = async () => {
+    if (!notifyOnSave) {
+      const perm = await requestBrowserNotificationPermission();
+      if (perm === 'denied') {
+        setNotifyBanner('Browser notifications are blocked in your browser settings. You can still use Calendar (.ics) & Email alerts.');
+        return;
+      }
+      if (perm === 'unsupported') {
+        setNotifyBanner('Browser notifications are not supported here. Use Calendar (.ics) or Email alerts on any saved scheme.');
+        return;
+      }
+      setNotifyOnSave(true);
+      setNotificationPrefs({ browserAlertsOnSave: true });
+      setNotifyBanner('Phone/browser alerts enabled! You will be notified whenever you shortlist a scheme.');
+    } else {
+      setNotifyOnSave(false);
+      setNotificationPrefs({ browserAlertsOnSave: false });
+      setNotifyBanner('Auto browser alerts paused.');
+    }
   };
 
   // Extract unique documents needed across eligible schemes
@@ -471,9 +517,37 @@ export const Dashboard: React.FC<DashboardProps> = ({
                 <option value="title_desc">🔤 Alphabetical (Z to A)</option>
                 <option value="popular">⭐ Most Popular</option>
               </select>
+
+              {activeTab === 'saved' && (
+                <button
+                  onClick={handleToggleBrowserAlerts}
+                  className={`px-3.5 py-2.5 rounded-xl border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+                    notifyOnSave
+                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-300'
+                  }`}
+                  title="Toggle browser/phone notifications when saving schemes"
+                >
+                  {notifyOnSave ? <BellRing className="w-3.5 h-3.5" /> : <BellOff className="w-3.5 h-3.5" />}
+                  <span>{notifyOnSave ? 'Alerts On' : 'Alerts Off'}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
+
+        {/* Notification Feedback Banner */}
+        {notifyBanner && (
+          <div className="px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+            <span>{notifyBanner}</span>
+            <button
+              onClick={() => setNotifyBanner(null)}
+              className="text-xs font-bold underline cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
 
         {/* TAB 1 & 2: SCHEME CARDS GRID */}
         {(activeTab === 'matched' || activeTab === 'saved') && (
@@ -541,18 +615,44 @@ export const Dashboard: React.FC<DashboardProps> = ({
                               </p>
                             </div>
 
-                            {/* Bookmark Action */}
-                            <button
-                              onClick={() => handleToggleSave(item.scheme.id)}
-                              className={`p-2 rounded-xl border transition-all cursor-pointer ${
-                                isSaved 
-                                  ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-sm' 
-                                  : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                              }`}
-                              title={isSaved ? 'Shortlisted' : 'Shortlist Scheme'}
-                            >
-                              {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-                            </button>
+                            {/* Bookmark & Reminder Actions */}
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {isSaved && (
+                                <>
+                                  <button
+                                    onClick={async () => {
+                                      const { reminderDate } = downloadSchemeCalendarReminder(item.scheme);
+                                      setNotifyBanner(`Calendar reminder (.ics) downloaded for "${item.scheme.title}" (${reminderDate.toLocaleDateString()}). Open it to add to your phone calendar.`);
+                                    }}
+                                    className="p-2 rounded-xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
+                                    title="Download Phone Calendar Reminder (.ics)"
+                                  >
+                                    <CalendarPlus className="w-4 h-4" />
+                                  </button>
+                                  <button
+                                    onClick={async () => {
+                                      const res = await sendSchemeEmailAlert(item.scheme, user.email, user.fullName);
+                                      setNotifyBanner(res.message);
+                                    }}
+                                    className="p-2 rounded-xl border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
+                                    title="Send Scheme Alert to Email"
+                                  >
+                                    <Mail className="w-4 h-4" />
+                                  </button>
+                                </>
+                              )}
+                              <button
+                                onClick={() => handleToggleSave(item.scheme.id)}
+                                className={`p-2 rounded-xl border transition-all cursor-pointer ${
+                                  isSaved 
+                                    ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400 shadow-sm' 
+                                    : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                                }`}
+                                title={isSaved ? 'Shortlisted' : 'Shortlist Scheme'}
+                              >
+                                {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+                              </button>
+                            </div>
                           </div>
 
                           {/* Scheme Title */}
@@ -763,6 +863,8 @@ export const Dashboard: React.FC<DashboardProps> = ({
         isSaved={selectedSchemeForModal ? savedSchemeIds.includes(selectedSchemeForModal.scheme.id) : false}
         onToggleSave={handleToggleSave}
         onClose={() => setSelectedSchemeForModal(null)}
+        userEmail={user.email}
+        userName={user.fullName}
       />
     </div>
   );

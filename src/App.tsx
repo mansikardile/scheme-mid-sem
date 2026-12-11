@@ -205,6 +205,8 @@ export function App() {
           isSaved={savedSchemeIds.includes(selectedBotScheme.id)}
           onToggleSave={handleToggleSaveBotScheme}
           onClose={() => setSelectedBotScheme(null)}
+          userEmail={currentUser?.email}
+          userName={currentUser?.fullName}
         />
       )}
 

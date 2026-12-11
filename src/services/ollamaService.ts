@@ -17,39 +17,62 @@ export interface OllamaModelInfo {
   size: number;
 }
 
+const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
+
+const DEFAULT_FLASH_LITE_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
+];
+
+function isTextFlashLiteModel(modelName: string): boolean {
+  const lower = modelName.toLowerCase();
+  return (
+    lower.includes('flash-lite') &&
+    !lower.includes('2.5') &&
+    !lower.includes('image') &&
+    !lower.includes('tts')
+  );
+}
+
 class OllamaService {
-  private activeModel: string = 'qwen2.5:1.5b';
-  private availableModels: string[] = ['qwen2.5:1.5b', 'qwen2.5:0.5b'];
-  private isOllamaOnline: boolean | null = null;
+  private activeModel: string = 'gemini-3.5-flash-lite';
+  private availableModels: string[] = [...DEFAULT_FLASH_LITE_MODELS];
+
+  private getApiKey(): string {
+    return (import.meta.env.VITE_GEMINI_API_KEY || '').trim();
+  }
 
   public async checkOllamaStatus(): Promise<{ online: boolean; models: string[] }> {
+    const apiKey = this.getApiKey();
+    if (!apiKey) {
+      return { online: false, models: [...DEFAULT_FLASH_LITE_MODELS] };
+    }
+
     try {
-      // First try proxy, fallback to direct port
-      let res = await fetch('/api/ollama/api/tags', { signal: AbortSignal.timeout(3000) }).catch(() => null);
-      if (!res || !res.ok) {
-        res = await fetch('http://localhost:11434/api/tags', { signal: AbortSignal.timeout(3000) }).catch(() => null);
-      }
+      const res = await fetch(`${GEMINI_API_BASE}/models?key=${encodeURIComponent(apiKey)}`, {
+        signal: AbortSignal.timeout(5000),
+      }).catch(() => null);
 
       if (res && res.ok) {
         const data = await res.json();
-        const models = (data.models || []).map((m: any) => m.name || m.model);
-        this.availableModels = models.length > 0 ? models : ['qwen2.5:1.5b', 'qwen2.5:0.5b'];
-        
-        // Pick qwen if present
-        const qwenModel = this.availableModels.find(m => m.includes('qwen'));
-        if (qwenModel) {
-          this.activeModel = qwenModel;
-        }
+        const fetched = (data.models || [])
+          .map((m: any) => String(m.name || '').replace(/^models\//, ''))
+          .filter((name: string) => isTextFlashLiteModel(name));
 
-        this.isOllamaOnline = true;
+        this.availableModels = fetched.length > 0 ? fetched : [...DEFAULT_FLASH_LITE_MODELS];
+        if (!this.availableModels.includes(this.activeModel)) {
+          this.activeModel = this.availableModels.includes('gemini-3.5-flash-lite')
+            ? 'gemini-3.5-flash-lite'
+            : this.availableModels[0];
+        }
         return { online: true, models: this.availableModels };
       }
     } catch {
-      // offline
+      // offline or network error
     }
 
-    this.isOllamaOnline = false;
-    return { online: false, models: [] };
+    return { online: false, models: [...DEFAULT_FLASH_LITE_MODELS] };
   }
 
   public getActiveModel(): string {
@@ -57,7 +80,9 @@ class OllamaService {
   }
 
   public setActiveModel(modelName: string) {
-    this.activeModel = modelName;
+    if (isTextFlashLiteModel(modelName)) {
+      this.activeModel = modelName;
+    }
   }
 
   /**
@@ -244,7 +269,7 @@ Official Portal: ${s.officialPortalUrl}
 ` : 'No direct keyword matches found in local database for this specific query.';
 
     // 4. Construct System Prompt with strict grounding constraints
-    const systemPrompt = `You are "Scheme Sathi AI" (powered by Qwen), a friendly, highly intelligent Indian welfare advisor and scholarship counselor.
+    const systemPrompt = `You are "Scheme Sathi AI" (powered by Gemini Flash-Lite), a friendly, highly intelligent Indian welfare advisor and scholarship counselor.
 
 ${profileDetails}
 
@@ -263,81 +288,97 @@ CRITICAL ADVISORY & GROUNDING RULES:
    - End with 1 or 2 polite, targeted follow-up questions to narrow down the grant to the tee (e.g. asking course type like Engineering/General degree or hostel stay).
 `;
 
-    // 5. Build conversation messages for Qwen
-    const apiMessages = [
-      { role: 'system', content: systemPrompt },
-      ...chatHistory.slice(-4).map(m => ({
-        role: m.sender === 'user' ? 'user' : 'assistant',
-        content: m.text
-      })),
-      { role: 'user', content: userMessage }
+    // 5. Build conversation messages for Gemini API (Flash-Lite only)
+    const contents = [
+      ...chatHistory
+        .filter(m => m.id !== 'welcome' && m.text && m.text !== '...')
+        .slice(-6)
+        .map(m => ({
+          role: m.sender === 'user' ? 'user' : 'model',
+          parts: [{ text: m.text }],
+        })),
+      { role: 'user', parts: [{ text: userMessage }] },
     ];
 
     let fullReply = '';
+    const apiKey = this.getApiKey();
 
-    try {
-      // Call Ollama via Vite proxy or direct port
-      const endpoint = '/api/ollama/api/chat';
-      const fallbackEndpoint = 'http://localhost:11434/api/chat';
+    if (apiKey) {
+      const modelId = isTextFlashLiteModel(this.activeModel)
+        ? this.activeModel
+        : 'gemini-3.5-flash-lite';
 
-      let response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: this.activeModel,
-          messages: apiMessages,
-          stream: Boolean(onToken)
-        })
-      }).catch(() => null);
+      const payload = JSON.stringify({
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents,
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 1024,
+        },
+      });
 
-      if (!response || !response.ok) {
-        response = await fetch(fallbackEndpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: this.activeModel,
-            messages: apiMessages,
-            stream: Boolean(onToken)
-          })
-        }).catch(() => null);
-      }
+      try {
+        if (onToken) {
+          const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(streamUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          }).catch(() => null);
 
-      if (response && response.ok) {
-        if (onToken && response.body) {
-          const reader = response.body.getReader();
-          const decoder = new TextDecoder();
-          let done = false;
+          if (response && response.ok && response.body) {
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
 
-          while (!done) {
-            const { value, done: readerDone } = await reader.read();
-            done = readerDone;
-            if (value) {
-              const chunkStr = decoder.decode(value, { stream: true });
-              const lines = chunkStr.split('\n').filter(l => l.trim().length > 0);
-              for (const line of lines) {
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const lines = buffer.split('\n');
+              buffer = lines.pop() || '';
+
+              for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line.startsWith('data:')) continue;
+                const jsonStr = line.slice(5).trim();
+                if (!jsonStr || jsonStr === '[DONE]') continue;
+
                 try {
-                  const parsed = JSON.parse(line);
-                  const token = parsed.message?.content || parsed.response || '';
-                  if (token) {
-                    fullReply += token;
-                    onToken(token);
+                  const parsed = JSON.parse(jsonStr);
+                  const parts = parsed?.candidates?.[0]?.content?.parts || [];
+                  const chunkText = parts.map((p: any) => p.text || '').join('');
+                  if (chunkText) {
+                    fullReply += chunkText;
+                    onToken(chunkText);
                   }
                 } catch {
-                  // ignore partial json
+                  // ignore partial JSON chunk
                 }
               }
             }
           }
         } else {
-          const data = await response.json();
-          fullReply = data.message?.content || data.response || '';
+          const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload,
+          }).catch(() => null);
+
+          if (response && response.ok) {
+            const data = await response.json();
+            const parts = data?.candidates?.[0]?.content?.parts || [];
+            fullReply = parts.map((p: any) => p.text || '').join('');
+          }
         }
+      } catch (err) {
+        console.warn('Gemini API note:', err);
       }
-    } catch (err) {
-      console.warn('Ollama API stream note:', err);
     }
 
-    // Fallback if Ollama response was empty or timed out
+    // Fallback if Gemini response was empty or API is unavailable
     if (!fullReply.trim()) {
       fullReply = this.generateOfflineFallbackReply(userMessage, userProfile, relevantSchemes);
     }

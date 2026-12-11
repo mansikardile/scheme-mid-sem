@@ -22,16 +22,25 @@ import {
   Square,
   BadgeCheck,
   Send,
-  Info
+  Info,
+  CalendarPlus,
+  Mail
 } from 'lucide-react';
 import type { MatchResult } from '../types';
 import { schemeService, type LiveSchemeEnrichment } from '../services/schemeService';
+import {
+  downloadSchemeCalendarReminder,
+  sendBrowserNotification,
+  sendSchemeEmailAlert,
+} from '../services/notificationService';
 
 interface SchemeDetailModalProps {
   schemeMatch: MatchResult | null;
   isSaved: boolean;
   onToggleSave: (schemeId: string) => void;
   onClose: () => void;
+  userEmail?: string;
+  userName?: string;
 }
 
 type TabType = 'overview' | 'eligibility' | 'benefits' | 'documents' | 'how_to_apply' | 'selection' | 'contact_faqs';
@@ -41,12 +50,16 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
   isSaved,
   onToggleSave,
   onClose,
+  userEmail,
+  userName,
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [liveData, setLiveData] = useState<LiveSchemeEnrichment | null>(null);
   const [loadingLive, setLoadingLive] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [checkedDocs, setCheckedDocs] = useState<Record<string, boolean>>({});
+  const [alertFeedback, setAlertFeedback] = useState<string | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   useEffect(() => {
     if (!schemeMatch) {
@@ -687,31 +700,81 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
         {/* ================================================================= */}
         {/* STICKY BUDDY4STUDY ACTION FOOTER                                  */}
         {/* ================================================================= */}
-        <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/95 dark:bg-slate-950/95 flex flex-col sm:flex-row items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              onClick={() => onToggleSave(scheme.id)}
-              className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                isSaved
-                  ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm'
-              }`}
-            >
-              {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-              <span>{isSaved ? 'Shortlisted' : 'Shortlist Scholarship'}</span>
-            </button>
-          </div>
+        <div className="px-4 sm:px-7 py-3.5 sm:py-4 border-t border-slate-200 dark:border-white/10 bg-slate-50/95 dark:bg-slate-950/95 flex flex-col gap-2.5 shrink-0">
+          {alertFeedback && (
+            <div className="px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 flex items-center justify-between gap-2">
+              <span>{alertFeedback}</span>
+              <button
+                onClick={() => setAlertFeedback(null)}
+                className="text-emerald-600 dark:text-emerald-400 hover:opacity-75 cursor-pointer"
+                aria-label="Dismiss notification status"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
 
-          <div className="flex items-center gap-2.5 w-full sm:w-auto">
-            <a
-              href={scheme.officialPortalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-xs shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <span>Apply Now on Official Portal</span>
-              <ExternalLink className="w-4 h-4" />
-            </a>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <button
+                onClick={() => onToggleSave(scheme.id)}
+                className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  isSaved
+                    ? 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white shadow-sm'
+                }`}
+              >
+                {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+                <span>{isSaved ? 'Shortlisted' : 'Shortlist'}</span>
+              </button>
+
+              <button
+                onClick={async () => {
+                  const { reminderDate, isExactDeadline } = downloadSchemeCalendarReminder(scheme);
+                  await sendBrowserNotification(
+                    `Reminder Set: ${scheme.title}`,
+                    `Calendar alert scheduled for ${reminderDate.toLocaleDateString()}. Open the downloaded .ics file to add it to your phone.`
+                  );
+                  setAlertFeedback(
+                    isExactDeadline
+                      ? `Calendar reminder (.ics) downloaded for ${reminderDate.toLocaleDateString()} — open it to sync with your phone calendar.`
+                      : `Calendar reminder (.ics) downloaded for ${reminderDate.toLocaleDateString()} (7-day follow-up).`
+                  );
+                }}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                title="Download .ics calendar reminder for phone notifications"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>Remind Me</span>
+              </button>
+
+              <button
+                disabled={sendingEmail}
+                onClick={async () => {
+                  setSendingEmail(true);
+                  const res = await sendSchemeEmailAlert(scheme, userEmail, userName);
+                  setAlertFeedback(res.message);
+                  setSendingEmail(false);
+                }}
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                title="Send scheme summary & deadline to your email"
+              >
+                <Mail className="w-4 h-4" />
+                <span>{sendingEmail ? 'Sending...' : 'Email'}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2.5 w-full sm:w-auto">
+              <a
+                href={scheme.officialPortalUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 hover:from-emerald-500 hover:to-cyan-500 text-white font-black text-xs shadow-lg shadow-emerald-600/25 hover:shadow-emerald-600/40 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <span>Apply Now on Official Portal</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
           </div>
         </div>
       </div>
