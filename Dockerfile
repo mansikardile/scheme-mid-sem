@@ -28,6 +28,7 @@ RUN npm ci --omit=dev --cache /tmp/.npm && rm -rf /tmp/.npm
 
 COPY --chown=node:node --from=builder /app/dist ./dist
 COPY --chown=node:node --from=builder /app/server ./server
+COPY --chown=node:node --from=builder /app/src/data ./src/data
 
 EXPOSE 8080
 

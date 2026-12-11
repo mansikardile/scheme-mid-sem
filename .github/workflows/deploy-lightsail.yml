@@ -1,0 +1,83 @@
+name: Deploy to Amazon Lightsail
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    if: ${{ vars.ENABLE_LIGHTSAIL_DEPLOY == 'true' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    env:
+      AWS_REGION: ap-southeast-2
+      LIGHTSAIL_SERVICE: scheme-sathi
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Install lightsailctl
+        run: |
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl" -o "$HOME/.local/bin/lightsailctl"
+          chmod +x "$HOME/.local/bin/lightsailctl"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build Docker image
+        run: docker build --platform linux/amd64 -t scheme-sathi:latest .
+
+      - name: Push image to Lightsail
+        id: push
+        run: |
+          PUSH_OUT=$(aws lightsail push-container-image \
+            --service-name "$LIGHTSAIL_SERVICE" \
+            --label latest \
+            --image scheme-sathi:latest \
+            --region "$AWS_REGION")
+          echo "$PUSH_OUT"
+          IMAGE_REF=$(echo "$PUSH_OUT" | grep -oE ':scheme-sathi\.latest\.[0-9]+' | tail -n 1)
+          echo "image_ref=$IMAGE_REF" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy new image (preserving existing Lightsail env vars)
+        run: |
+          DEPLOY_FILE="/tmp/lightsail_redeploy.json"
+          aws lightsail get-container-services --service-name "$LIGHTSAIL_SERVICE" --region "$AWS_REGION" --output json \
+            | python3 -c "
+          import json, sys
+          dep = json.load(sys.stdin)['containerServices'][0]['currentDeployment']
+          dep['containers']['scheme-sathi']['image'] = '${{ steps.push.outputs.image_ref }}'
+          ep = dep['publicEndpoint']
+          ep['healthCheck'] = {
+            'healthyThreshold': 2,
+            'unhealthyThreshold': 3,
+            'timeoutSeconds': 3,
+            'intervalSeconds': 5,
+            'path': '/health',
+            'successCodes': '200',
+          }
+          print(json.dumps({
+            'containers': {
+              'scheme-sathi': {
+                'image': dep['containers']['scheme-sathi']['image'],
+                'ports': dep['containers']['scheme-sathi']['ports'],
+                'environment': dep['containers']['scheme-sathi']['environment'],
+              }
+            },
+            'publicEndpoint': ep,
+          }))
+          " > "$DEPLOY_FILE"
+
+          aws lightsail create-container-service-deployment \
+            --service-name "$LIGHTSAIL_SERVICE" \
+            --region "$AWS_REGION" \
+            --cli-input-json "file://$DEPLOY_FILE"
+          rm -f "$DEPLOY_FILE"
