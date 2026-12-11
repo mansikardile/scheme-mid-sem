@@ -9,7 +9,6 @@ This project is packaged as a **single production Docker container** ([Dockerfil
 > **Account Policy Constraints (`329930151387`):**
 > - **Region lock (SCP `p-miblsxf1`):** Only **`ap-southeast-2` (Sydney)** is enabled. Other regions (`ap-south-1`, `us-east-1`, etc.) return `AccessDeniedException`.
 > - **App Runner blocked (SCP `p-4d2xy7w9`):** `apprunner:*` is explicitly denied. **Amazon Lightsail Containers (`nano` — $7/month)** is used instead, with built-in HTTPS.
-> - **CloudFront:** Requires an AWS Support account-verification ticket before `CreateDistribution` works on this account.
 
 ---
 
@@ -126,15 +125,6 @@ Expected `/health`:
 
 - **To update `GEMINI_API_KEY` or `GEMINI_MODEL`:** Use the same `get-container-services` script above and update `dep['containers']['scheme-sathi']['environment']['GEMINI_API_KEY']` before calling `create-container-service-deployment` (or edit directly in **AWS Console → Lightsail → Containers → `scheme-sathi` → Deployments → Modify your deployment**).
 - **To rotate DynamoDB keys:** Create a new access key for `scheme-sathi-lightsail-db`, deploy the updated `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` to Lightsail, then delete the old access key.
-
----
-
-## Optional: CloudFront CDN (Always Free up to 1 TB/mo)
-
-Once AWS Support verifies the account for CloudFront (`Your account must be verified before you can add new CloudFront resources`), create a distribution pointing to `scheme-sathi.9tspf1vpsezay.ap-southeast-2.cs.amazonlightsail.com` (`https-only`, `TLSv1.2`):
-- **`/assets/*`, `/*.jpg`, `/*.png`, `/*.svg`:** `Managed-CachingOptimized` (`658327ea-f89d-4fab-a63d-7e88639e58f6`), `Compress: true`
-- **`/api/*`:** `Managed-CachingDisabled` (`4135ea2d-6df8-44a3-9df3-4b5a84be39ad`) + `Managed-AllViewerExceptHostHeader` (`b689b0a8-53d0-40ab-baf2-68738e2966ac`), `Compress: false` (keeps SSE streaming unbuffered)
-- **Default (`*`):** `Managed-CachingDisabled` + `Managed-AllViewerExceptHostHeader`, `Compress: true`
 
 ---
 
