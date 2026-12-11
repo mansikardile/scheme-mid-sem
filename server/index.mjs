@@ -2,6 +2,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import {
   config,
@@ -32,6 +33,24 @@ app.use((_req, res, next) => {
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+app.use(
+  compression({
+    threshold: 1024,
+    filter: (req, res) => {
+      // Never buffer SSE streaming from Gemini Flash-Lite
+      if (req.path === '/api/chat' && req.method === 'POST') {
+        return false;
+      }
+      return compression.filter(req, res);
+    },
+  })
+);
+
+app.use('/api', (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
   next();
 });
 
@@ -123,6 +142,7 @@ if (fs.existsSync(distDir)) {
     if (req.path.startsWith('/api/') || req.path === '/health') {
       return next();
     }
+    res.setHeader('Cache-Control', 'no-cache');
     return res.sendFile(path.join(distDir, 'index.html'));
   });
 }
