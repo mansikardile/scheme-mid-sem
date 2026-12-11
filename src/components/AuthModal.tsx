@@ -15,17 +15,16 @@ import {
   Accessibility,
   Users,
   Shield,
-  ArrowLeft,
-  RotateCcw
+  ArrowLeft
 } from 'lucide-react';
-import { supabase, storageService } from '../lib/supabase';
+import { authService } from '../lib/supabase';
 import type { CategoryType, UserProfile } from '../types';
 
 interface AuthModalProps {
   isOpen: boolean;
   initialMode: 'login' | 'signup';
   onClose: () => void;
-  onSuccess: (user: UserProfile, shouldOpenQuestionnaire: boolean) => void;
+  onSuccess: (user: UserProfile, shouldOpenQuestionnaire: boolean, savedIds?: string[]) => void;
 }
 
 export const AuthModal: React.FC<AuthModalProps> = ({
@@ -88,55 +87,50 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        // Check if user is already registered in real time
-        const existingUser = await storageService.getUserByEmail(cleanEmail);
-        if (existingUser) {
-          setErrorMessage('An account with this email is already registered. Duplicate registration is not permitted. Please log in.');
+        const signUpRes = await authService.signUp({
+          email: cleanEmail,
+          password,
+          fullName: fullName.trim(),
+          selectedCategory,
+        });
+
+        setIsLoading(false);
+        if (signUpRes.needsVerification) {
+          setVerificationCode('');
+          setInfoMessage(`We sent a 6-digit verification code to ${cleanEmail}. Enter it below to verify your email.`);
+          setMode('verify');
+          return;
+        }
+
+        const loginRes = await authService.login({ email: cleanEmail, password });
+        onSuccess(loginRes.user, true, loginRes.savedSchemes);
+        onClose();
+        return;
+      }
+
+      if (mode === 'verify') {
+        if (!verificationCode.trim()) {
+          setErrorMessage('Please enter the 6-digit verification code sent to your email.');
           setIsLoading(false);
           return;
         }
 
-        // Try Supabase auth registration
-        let newUserId = `usr_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '')}`;
-        try {
-          const { data: authData } = await supabase.auth.signUp({
-            email: cleanEmail,
-            password,
-            options: {
-              data: {
-                full_name: fullName,
-                category: selectedCategory,
-              }
-            }
-          });
-          if (authData?.user?.id) {
-            newUserId = authData.user.id;
-          }
-        } catch (e) {
-          console.warn('Supabase auth sign up note:', e);
-        }
-
-        const newProfile: UserProfile = {
-          id: newUserId,
+        const confirmRes = await authService.confirmSignUp({
           email: cleanEmail,
-          fullName: fullName.trim(),
-          isEmailVerified: true,
+          code: verificationCode.trim(),
+          password: password || undefined,
+          fullName: fullName.trim() || undefined,
           selectedCategory,
-          answers: {
-            category: selectedCategory,
-          },
-          hasCompletedQuestionnaire: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-        };
-
-        // Real-time persistence with credential verification
-        await storageService.registerNewUser(cleanEmail, newProfile, password);
+        });
 
         setIsLoading(false);
-        // Automatically launch questionnaire wizard so user is asked real questions
-        onSuccess(newProfile, true);
-        onClose();
+        if (confirmRes.signedIn && confirmRes.user) {
+          onSuccess(confirmRes.user, true, confirmRes.savedSchemes);
+          onClose();
+        } else {
+          setMode('login');
+          setInfoMessage('Email verified! Please sign in to continue.');
+        }
         return;
       }
 
@@ -147,30 +141,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        // Verify credentials locally or with Supabase
-        const credCheck = await storageService.verifyCredentials(cleanEmail, password);
-        if (!credCheck.success) {
-          setErrorMessage(credCheck.error || 'Invalid credentials. Please verify your email and password.');
+        try {
+          const loginRes = await authService.login({ email: cleanEmail, password });
           setIsLoading(false);
-          return;
+          onSuccess(loginRes.user, false, loginRes.savedSchemes);
+          onClose();
+        } catch (loginErr: any) {
+          if (loginErr?.code === 'USER_NOT_CONFIRMED') {
+            await authService.resendCode(cleanEmail).catch(() => null);
+            setIsLoading(false);
+            setVerificationCode('');
+            setInfoMessage(`Your email is not verified yet. We sent a fresh 6-digit code to ${cleanEmail}.`);
+            setMode('verify');
+            return;
+          }
+          throw loginErr;
         }
-
-        let profile = await storageService.getUserByEmail(cleanEmail);
-
-        if (!profile) {
-          const userId = `usr_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '')}`;
-          profile = await storageService.getUserProfile(userId);
-        }
-
-        if (!profile) {
-          setErrorMessage('No registered account found with this email. Please sign up to create your citizen profile.');
-          setIsLoading(false);
-          return;
-        }
-
-        setIsLoading(false);
-        onSuccess(profile, false);
-        onClose();
         return;
       }
 
@@ -181,16 +167,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        const existingUser = await storageService.getUserByEmail(cleanEmail);
-        if (!existingUser) {
-          setErrorMessage('No registered account found with this email address. Please check your spelling or sign up.');
-          setIsLoading(false);
-          return;
-        }
-
+        await authService.forgotPassword(cleanEmail);
         setIsLoading(false);
-        setResetOtp('123456');
-        setInfoMessage('Demo verification OTP generated: 123456. Enter it below with your new password.');
+        setResetOtp('');
+        setInfoMessage(`Verification code sent to ${cleanEmail}. Enter it below with your new password.`);
         setMode('reset');
         return;
       }
@@ -202,14 +182,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        if (resetOtp.trim() !== '123456') {
-          setErrorMessage('Invalid verification code. Please enter 123456.');
-          setIsLoading(false);
-          return;
-        }
-
-        if (!newPassword || newPassword.trim().length < 4) {
-          setErrorMessage('Password must be at least 4 characters long.');
+        if (!newPassword || newPassword.trim().length < 8) {
+          setErrorMessage('Password must be at least 8 characters long.');
           setIsLoading(false);
           return;
         }
@@ -220,24 +194,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return;
         }
 
-        const resetRes = await storageService.resetUserPassword(cleanEmail, newPassword);
-        if (!resetRes.success) {
-          setErrorMessage(resetRes.error || 'Failed to reset password.');
+        await authService.confirmForgotPassword({
+          email: cleanEmail,
+          code: resetOtp.trim(),
+          newPassword,
+        });
+
+        try {
+          const loginRes = await authService.login({ email: cleanEmail, password: newPassword });
           setIsLoading(false);
-          return;
-        }
-
-        let profile = await storageService.getUserByEmail(cleanEmail);
-        if (!profile) {
-          const userId = `usr_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '')}`;
-          profile = await storageService.getUserProfile(userId);
-        }
-
-        setIsLoading(false);
-        if (profile) {
-          onSuccess(profile, false);
+          onSuccess(loginRes.user, false, loginRes.savedSchemes);
           onClose();
-        } else {
+        } catch {
+          setIsLoading(false);
           setMode('login');
           setInfoMessage('Password successfully updated! Please sign in with your new password.');
         }
@@ -485,6 +454,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl glass-input text-sm text-slate-900 dark:text-white focus:border-brand-accent"
                 />
               </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">
+                Use 8+ characters with uppercase, lowercase, number, and symbol.
+              </p>
             </div>
           )}
 
@@ -561,9 +533,24 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="w-full pl-10 pr-4 py-3 rounded-xl glass-input text-base text-center tracking-widest font-mono text-slate-900 dark:text-white focus:border-brand-accent"
                 />
               </div>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-2 text-center">
-                Demo code is prefilled as <span className="text-brand-accent font-bold">123456</span>
-              </p>
+              <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                <span>Check your inbox (and spam folder) for the Cognito OTP.</span>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setErrorMessage('');
+                    try {
+                      await authService.resendCode(email.toLowerCase().trim());
+                      setInfoMessage(`A new verification code was sent to ${email.toLowerCase().trim()}.`);
+                    } catch (err: any) {
+                      setErrorMessage(err.message || 'Could not resend verification code.');
+                    }
+                  }}
+                  className="text-brand-accent font-bold hover:underline cursor-pointer shrink-0 ml-2"
+                >
+                  Resend Code
+                </button>
+              </div>
             </div>
           )}
 
@@ -589,7 +576,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             )}
           </button>
 
-          {(mode === 'forgot' || mode === 'reset') && (
+          {(mode === 'forgot' || mode === 'reset' || mode === 'verify') && (
             <div className="text-center pt-2">
               <button
                 type="button"
@@ -606,57 +593,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
         </form>
-
-        {/* Demo Fast Login Helper */}
-        {(mode === 'login' || mode === 'signup') && (
-          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>Quick Demo Access:</span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('farmer.demo@schemesathi.in');
-                  setPassword('Password@123');
-                  setMode('login');
-                }}
-                className="text-brand-accent hover:underline font-semibold cursor-pointer"
-              >
-                Demo Farmer
-              </button>
-              <span>•</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail('student.demo@schemesathi.in');
-                  setPassword('Password@123');
-                  setMode('login');
-                }}
-                className="text-cyan-600 dark:text-cyan-400 hover:underline font-semibold cursor-pointer"
-              >
-                Demo Student
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Reset Database Helper for Testing */}
-        <div className="pt-2 text-center border-t border-slate-200/60 dark:border-white/5">
-          <button
-            type="button"
-            onClick={() => {
-              storageService.clearAllLocalData();
-              setEmail('');
-              setPassword('');
-              setFullName('');
-              setErrorMessage('');
-              setInfoMessage('Local database wiped clean! You can now test a fresh sign up.');
-            }}
-            className="text-[11px] font-semibold text-rose-500 hover:text-rose-600 dark:text-rose-400 hover:underline inline-flex items-center gap-1.5 cursor-pointer py-1"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset Local Database (Clear Test Users)</span>
-          </button>
-        </div>
         </div>
       </div>
     </div>

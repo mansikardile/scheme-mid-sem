@@ -12,7 +12,7 @@ import { ChatBot } from './components/ChatBot';
 import { SchemeDetailModal } from './components/SchemeDetailModal';
 import { evaluateSchemeEligibility } from './utils/matchingEngine';
 import type { CategoryType, UserProfile, Scheme } from './types';
-import { supabase, storageService } from './lib/supabase';
+import { authService, storageService } from './lib/supabase';
 
 export function App() {
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
@@ -59,20 +59,15 @@ export function App() {
     }
   }, [currentView]);
 
-  // Restore saved session on mount
+  // Restore authenticated Cognito session on mount
   useEffect(() => {
-    const lastUserId = localStorage.getItem('scheme_sathi_last_user');
-    if (lastUserId) {
-      storageService.getUserProfile(lastUserId).then((profile) => {
-        if (profile) {
-          setCurrentUser(profile);
-          setCurrentView('dashboard');
-        }
-      });
-      storageService.getSavedSchemes(lastUserId).then((ids) => {
-        setSavedSchemeIds(ids);
-      });
-    }
+    authService.getSession().then((session) => {
+      if (session.authenticated && session.user) {
+        setCurrentUser(session.user);
+        setSavedSchemeIds(session.savedSchemes || []);
+        setCurrentView('dashboard');
+      }
+    });
   }, []);
 
   const handleToggleSaveBotScheme = (schemeId: string) => {
@@ -89,9 +84,17 @@ export function App() {
     setIsAuthModalOpen(true);
   };
 
-  const handleAuthSuccess = (user: UserProfile, shouldOpenQuestionnaire: boolean) => {
+  const handleAuthSuccess = (
+    user: UserProfile,
+    shouldOpenQuestionnaire: boolean,
+    savedIds?: string[]
+  ) => {
     setCurrentUser(user);
-    localStorage.setItem('scheme_sathi_last_user', user.id);
+    if (Array.isArray(savedIds)) {
+      setSavedSchemeIds(savedIds);
+    } else {
+      storageService.getSavedSchemes(user.id).then(setSavedSchemeIds);
+    }
     setIsAuthModalOpen(false);
     setCurrentView('dashboard');
 
@@ -101,13 +104,9 @@ export function App() {
   };
 
   const handleLogout = async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      // ignore
-    }
-    localStorage.removeItem('scheme_sathi_last_user');
+    await authService.logout();
     setCurrentUser(null);
+    setSavedSchemeIds([]);
     setCurrentView('landing');
   };
 

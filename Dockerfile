@@ -1,42 +1,37 @@
 # ==========================================
-# STAGE 1: Build Vite / React Application
+# STAGE 1: Build Vite / React Frontend
 # ==========================================
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-# Copy package manifests first to leverage Docker layer caching
 COPY package*.json ./
-
-# Install all dependencies cleanly
 RUN npm ci
 
-# Copy project source code
 COPY . .
-
-# Build production bundle
 RUN npm run build
 
 # ==========================================
-# STAGE 2: Lightweight Production Nginx Server
+# STAGE 2: Production Node Server (SPA + API)
 # ==========================================
-FROM nginx:alpine AS runner
+FROM node:22-alpine AS runner
 
-# Remove default nginx static assets
-RUN rm -rf /usr/share/nginx/html/*
+WORKDIR /app
+ENV NODE_ENV=production
+ENV PORT=8080
 
-# Copy build artifacts from builder stage
-COPY --from=builder /app/dist /usr/share/nginx/html
+RUN chown node:node /app
+USER node
 
-# Copy custom Nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --chown=node:node package*.json ./
+RUN npm ci --omit=dev --cache /tmp/.npm && rm -rf /tmp/.npm
 
-# Expose HTTP port
-EXPOSE 80
+COPY --chown=node:node --from=builder /app/dist ./dist
+COPY --chown=node:node --from=builder /app/server ./server
 
-# Health check to ensure nginx is serving
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget --quiet --tries=1 --spider http://localhost/ || exit 1
+EXPOSE 8080
 
-# Launch Nginx in foreground
-CMD ["nginx", "-g", "daemon off;"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD wget --quiet --tries=1 --spider http://localhost:8080/health || exit 1
+
+CMD ["node", "server/index.mjs"]

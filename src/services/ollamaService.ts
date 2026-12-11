@@ -17,8 +17,6 @@ export interface OllamaModelInfo {
   size: number;
 }
 
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta';
-
 const DEFAULT_FLASH_LITE_MODELS = [
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
@@ -39,34 +37,25 @@ class OllamaService {
   private activeModel: string = 'gemini-3.5-flash-lite';
   private availableModels: string[] = [...DEFAULT_FLASH_LITE_MODELS];
 
-  private getApiKey(): string {
-    return (import.meta.env.VITE_GEMINI_API_KEY || '').trim();
-  }
-
   public async checkOllamaStatus(): Promise<{ online: boolean; models: string[] }> {
-    const apiKey = this.getApiKey();
-    if (!apiKey) {
-      return { online: false, models: [...DEFAULT_FLASH_LITE_MODELS] };
-    }
-
     try {
-      const res = await fetch(`${GEMINI_API_BASE}/models?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch('/api/chat/status', {
         signal: AbortSignal.timeout(5000),
       }).catch(() => null);
 
       if (res && res.ok) {
         const data = await res.json();
-        const fetched = (data.models || [])
-          .map((m: any) => String(m.name || '').replace(/^models\//, ''))
-          .filter((name: string) => isTextFlashLiteModel(name));
+        const models = Array.isArray(data.models) && data.models.length > 0
+          ? data.models.filter((name: string) => isTextFlashLiteModel(name))
+          : [...DEFAULT_FLASH_LITE_MODELS];
 
-        this.availableModels = fetched.length > 0 ? fetched : [...DEFAULT_FLASH_LITE_MODELS];
+        this.availableModels = models.length > 0 ? models : [...DEFAULT_FLASH_LITE_MODELS];
         if (!this.availableModels.includes(this.activeModel)) {
-          this.activeModel = this.availableModels.includes('gemini-3.5-flash-lite')
-            ? 'gemini-3.5-flash-lite'
+          this.activeModel = data.activeModel && this.availableModels.includes(data.activeModel)
+            ? data.activeModel
             : this.availableModels[0];
         }
-        return { online: true, models: this.availableModels };
+        return { online: Boolean(data.online), models: this.availableModels };
       }
     } catch {
       // offline or network error
@@ -301,81 +290,73 @@ CRITICAL ADVISORY & GROUNDING RULES:
     ];
 
     let fullReply = '';
-    const apiKey = this.getApiKey();
+    const modelId = isTextFlashLiteModel(this.activeModel)
+      ? this.activeModel
+      : 'gemini-3.5-flash-lite';
 
-    if (apiKey) {
-      const modelId = isTextFlashLiteModel(this.activeModel)
-        ? this.activeModel
-        : 'gemini-3.5-flash-lite';
+    const payload = JSON.stringify({
+      model: modelId,
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      stream: Boolean(onToken),
+    });
 
-      const payload = JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents,
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 1024,
-        },
-      });
+    try {
+      if (onToken) {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        }).catch(() => null);
 
-      try {
-        if (onToken) {
-          const streamUrl = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(streamUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload,
-          }).catch(() => null);
+        if (response && response.ok && response.body) {
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
 
-          if (response && response.ok && response.body) {
-            const reader = response.body.getReader();
-            const decoder = new TextDecoder();
-            let buffer = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
 
-            while (true) {
-              const { value, done } = await reader.read();
-              if (done) break;
-              buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
 
-              const lines = buffer.split('\n');
-              buffer = lines.pop() || '';
+            for (const rawLine of lines) {
+              const line = rawLine.trim();
+              if (!line.startsWith('data:')) continue;
+              const jsonStr = line.slice(5).trim();
+              if (!jsonStr || jsonStr === '[DONE]') continue;
 
-              for (const rawLine of lines) {
-                const line = rawLine.trim();
-                if (!line.startsWith('data:')) continue;
-                const jsonStr = line.slice(5).trim();
-                if (!jsonStr || jsonStr === '[DONE]') continue;
-
-                try {
-                  const parsed = JSON.parse(jsonStr);
-                  const parts = parsed?.candidates?.[0]?.content?.parts || [];
-                  const chunkText = parts.map((p: any) => p.text || '').join('');
-                  if (chunkText) {
-                    fullReply += chunkText;
-                    onToken(chunkText);
-                  }
-                } catch {
-                  // ignore partial JSON chunk
+              try {
+                const parsed = JSON.parse(jsonStr);
+                const parts = parsed?.candidates?.[0]?.content?.parts || [];
+                const chunkText = parts.map((p: any) => p.text || '').join('');
+                if (chunkText) {
+                  fullReply += chunkText;
+                  onToken(chunkText);
                 }
+              } catch {
+                // ignore partial JSON chunk
               }
             }
           }
-        } else {
-          const url = `${GEMINI_API_BASE}/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: payload,
-          }).catch(() => null);
-
-          if (response && response.ok) {
-            const data = await response.json();
-            const parts = data?.candidates?.[0]?.content?.parts || [];
-            fullReply = parts.map((p: any) => p.text || '').join('');
-          }
         }
-      } catch (err) {
-        console.warn('Gemini API note:', err);
+      } else {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: payload,
+        }).catch(() => null);
+
+        if (response && response.ok) {
+          const data = await response.json();
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          fullReply = parts.map((p: any) => p.text || '').join('');
+        }
       }
+    } catch (err) {
+      console.warn('Gemini proxy note:', err);
     }
 
     // Fallback if Gemini response was empty or API is unavailable

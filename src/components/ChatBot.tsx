@@ -286,7 +286,7 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
         {
           id: `bot_err_${Date.now()}`,
           sender: 'bot',
-          text: 'I encountered an issue connecting to the Gemini Flash-Lite API. Please verify your VITE_GEMINI_API_KEY in .env.',
+          text: 'I encountered an issue connecting to the Gemini Flash-Lite service. Please try again in a moment.',
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         }
       ]);
