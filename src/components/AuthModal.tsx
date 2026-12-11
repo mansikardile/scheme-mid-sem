@@ -221,12 +221,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   return (
     <div 
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/75 dark:bg-black/85 backdrop-blur-md overflow-y-auto animate-in fade-in duration-200"
-      onClick={onClose}
     >
       <div 
         data-lenis-prevent
         className="relative w-full max-w-xl max-h-[90vh] flex flex-col rounded-3xl bg-white dark:bg-[#101726] border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-900/20 dark:shadow-black/80 overflow-hidden my-auto"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Glow ambient background orbs */}
         <div className="absolute -top-24 -right-24 w-60 h-60 bg-brand-accent/15 dark:bg-brand-accent/20 rounded-full blur-3xl pointer-events-none" />

@@ -11,6 +11,8 @@ import {
   SignUpCommand,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { CognitoJwtVerifier } from 'aws-jwt-verify';
+import { SimpleJwksCache } from 'aws-jwt-verify/jwk';
+import { SimpleFetcher } from 'aws-jwt-verify/https';
 import { config, isCognitoConfigured } from './config.mjs';
 import { ensureUserProfile, getUserProfileAndSaved } from './db.mjs';
 
@@ -22,13 +24,30 @@ const cognitoClient = isCognitoConfigured()
   ? new CognitoIdentityProviderClient({ region: config.awsRegion })
   : null;
 
-const idTokenVerifier = isCognitoConfigured()
-  ? CognitoJwtVerifier.create({
-      userPoolId: config.cognitoUserPoolId,
-      tokenUse: 'id',
-      clientId: config.cognitoClientId,
+const jwksCache = isCognitoConfigured()
+  ? new SimpleJwksCache({
+      fetcher: new SimpleFetcher({
+        defaultRequestOptions: { responseTimeout: 15000 },
+      }),
     })
   : null;
+
+const idTokenVerifier = isCognitoConfigured()
+  ? CognitoJwtVerifier.create(
+      {
+        userPoolId: config.cognitoUserPoolId,
+        tokenUse: 'id',
+        clientId: config.cognitoClientId,
+      },
+      { jwksCache }
+    )
+  : null;
+
+if (idTokenVerifier) {
+  idTokenVerifier.hydrate().catch((err) => {
+    console.warn('[Auth] JWKS pre-warm note:', err?.message || err);
+  });
+}
 
 /**
  * Compute Cognito SECRET_HASH only when an App Client Secret is configured.

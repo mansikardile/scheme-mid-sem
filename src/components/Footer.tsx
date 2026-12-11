@@ -82,6 +82,18 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
+        {/* Official Sources & Disclaimer */}
+        <div className="rounded-xl border border-amber-200/80 dark:border-amber-500/20 bg-amber-50/70 dark:bg-amber-950/20 p-4 text-[11px] leading-relaxed text-slate-700 dark:text-slate-300 space-y-1.5">
+          <div>
+            <span className="font-bold text-amber-800 dark:text-amber-300">Disclaimer:</span>{' '}
+            Scheme Sathi is an informational discovery and eligibility-matching aid, not an official government portal or legal/financial advisory service. Always verify final eligibility, deadlines, GR updates, and required documents on the official portal before applying.
+          </div>
+          <div>
+            <span className="font-bold text-slate-800 dark:text-slate-200">Official Sources:</span>{' '}
+            MahaDBT2 (<a href="https://mahadbt2.maharashtra.gov.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-accent">mahadbt2.maharashtra.gov.in</a>), myScheme (<a href="https://www.myscheme.gov.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-accent">myscheme.gov.in</a>), National Scholarship Portal (<a href="https://scholarships.gov.in" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-accent">scholarships.gov.in</a>), AICTE (<a href="https://www.aicte-india.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-brand-accent">aicte-india.org</a>), and Buddy4Study.
+          </div>
+        </div>
+
         <div className="border-t border-slate-200 dark:border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500 dark:text-slate-400">
           <div>
             © {new Date().getFullYear()} Scheme Sathi • Developed for Indian Citizens & Public Good

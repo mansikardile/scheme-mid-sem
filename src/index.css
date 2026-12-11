@@ -25,6 +25,7 @@ html.lenis, html.lenis body {
 
 @layer base {
   :root {
+    color-scheme: light;
     --bg-primary: #F8FAFC;
     --bg-secondary: #FFFFFF;
     --text-primary: #0F172A;
@@ -37,6 +38,7 @@ html.lenis, html.lenis body {
   }
 
   .dark {
+    color-scheme: dark;
     --bg-primary: #0B0F17;
     --bg-secondary: #111827;
     --text-primary: #F8FAFC;

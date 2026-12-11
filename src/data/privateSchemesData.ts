@@ -78,7 +78,7 @@ export const PRIVATE_CSR_SCHEMES_DATABASE: Scheme[] = [
       'Shortlisted innovations present before a jury of industry leaders and researchers.',
       'Grant disbursed in milestone tranches with mentorship from Infosys leaders.'
     ],
-    officialPortalUrl: 'https://www.infosys.com/infosys-foundation/aarohan.html',
+    officialPortalUrl: 'https://www.infosys.com/infosys-foundation.html',
     helplinePhone: '080-28520261'
   },
 
@@ -162,7 +162,7 @@ export const PRIVATE_CSR_SCHEMES_DATABASE: Scheme[] = [
       'Appear for the personal interview round with the scientific jury.',
       'Scholarship amount disbursed directly in installments.'
     ],
-    officialPortalUrl: 'https://www.loreal.com/en/india/pages/commitments/for-women-in-science-india/',
+    officialPortalUrl: 'https://www.forwomeninscience.com/',
     helplinePhone: '022-67003000'
   },
 
@@ -241,7 +241,7 @@ export const PRIVATE_CSR_SCHEMES_DATABASE: Scheme[] = [
       'Upload verified academic marksheets and household income documents.',
       'Internal verification of credentials and direct scholarship transfer into beneficiary bank account.'
     ],
-    officialPortalUrl: 'https://www.adityabirlacapital.com/about-us/corporate-social-responsibility',
+    officialPortalUrl: 'https://www.adityabirlacapital.com',
     helplinePhone: '011-43092248'
   },
 
@@ -394,7 +394,7 @@ export const PRIVATE_CSR_SCHEMES_DATABASE: Scheme[] = [
       'Field verification by ITC agricultural extension officer.',
       'Direct distribution of machinery/inputs at heavily subsidized rate.'
     ],
-    officialPortalUrl: 'https://www.itcportal.com/sustainability/mission-sunehra-kal.aspx',
+    officialPortalUrl: 'https://www.itcportal.com',
     helplinePhone: '033-22889371'
   },
 
@@ -504,7 +504,7 @@ export const PRIVATE_CSR_SCHEMES_DATABASE: Scheme[] = [
       'Submit the form along with attested documents to the nearest Mahindra Trust office.',
       'Shortlisted applicants undergo an in-person interview in major regional centers.'
     ],
-    officialPortalUrl: 'https://www.kcmet.org/what-we-do-Scholarships-All-India-Talent.aspx',
+    officialPortalUrl: 'https://www.kcmet.org/',
     helplinePhone: '022-22895500'
   },
 

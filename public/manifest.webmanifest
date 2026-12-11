@@ -1,0 +1,19 @@
+{
+  "name": "Scheme Sathi — Indian Welfare & Grant Engine",
+  "short_name": "Scheme Sathi",
+  "description": "Discover verified Central, State (MahaDBT), and Corporate CSR welfare schemes tailored to your citizen profile.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F17",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

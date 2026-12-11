@@ -146,6 +146,7 @@ export function App() {
         onNavigate={(view) => setCurrentView(view)}
         onLogout={handleLogout}
         currentView={currentView}
+        savedSchemesCount={savedSchemeIds.length}
       />
 
       {/* Main Content Area */}
@@ -205,11 +206,12 @@ export function App() {
           onToggleSave={handleToggleSaveBotScheme}
           onClose={() => setSelectedBotScheme(null)}
           userEmail={currentUser?.email}
+          userPhone={currentUser?.phone || (currentUser?.answers?.phone ? String(currentUser.answers.phone) : undefined)}
           userName={currentUser?.fullName}
         />
       )}
 
-      {/* AI ChatBot (Powered by Local Ollama Qwen) */}
+      {/* Unified AI ChatBot (Speak or Type • Powered by Gemini Flash-Lite) */}
       <ChatBot
         userProfile={currentUser}
         onSelectScheme={(scheme) => setSelectedBotScheme(scheme)}

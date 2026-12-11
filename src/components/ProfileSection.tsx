@@ -16,7 +16,8 @@ import {
   ArrowRight, 
   Calendar,
   Sparkles,
-  Home
+  Home,
+  Phone
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { QUESTIONNAIRE_FIELDS } from '../data/questionnaireData';
@@ -37,6 +38,7 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
   onNavigate
 }) => {
   const [fullName, setFullName] = useState(user.fullName || '');
+  const [phone, setPhone] = useState(user.phone || (user.answers?.phone ? String(user.answers.phone) : ''));
   const [selectedCategory, setSelectedCategory] = useState<CategoryType>(user.selectedCategory || 'student');
   const [answers, setAnswers] = useState<Record<string, any>>(user.answers || {});
   const [activeTab, setActiveTab] = useState<'demographics' | 'economic' | 'domain' | 'housing_health'>('demographics');
@@ -70,12 +72,15 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
 
   const handleSave = async () => {
     setIsSaving(true);
+    const cleanPhone = phone.trim();
     const updatedProfile: UserProfile = {
       ...user,
       fullName: fullName.trim() || user.fullName,
+      phone: cleanPhone || undefined,
       selectedCategory,
       answers: {
         ...answers,
+        ...(cleanPhone ? { phone: cleanPhone } : {}),
         category: selectedCategory,
       },
       hasCompletedQuestionnaire: true,
@@ -171,6 +176,12 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
                   <Mail className="w-3.5 h-3.5 text-slate-400" />
                   {user.email}
                 </span>
+                {phone && (
+                  <span className="flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
+                    {phone}
+                  </span>
+                )}
                 <span className="flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5 text-slate-400" />
                   Registered Citizen Profile
@@ -329,6 +340,33 @@ export const ProfileSection: React.FC<ProfileSectionProps> = ({
         {/* Questions Grid Form */}
         <div className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {activeTab === 'demographics' && (
+              <div className="p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 space-y-2 hover:border-brand-accent/40 transition-colors">
+                <label className="block text-xs font-bold text-slate-800 dark:text-slate-200 flex items-center justify-between">
+                  <span className="flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-emerald-500" />
+                    Mobile Number (Optional)
+                  </span>
+                  <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 dark:bg-white/10 text-slate-600 dark:text-slate-300 font-semibold">
+                    Contact
+                  </span>
+                </label>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
+                  Save your 10-digit or +91 mobile number in your citizen profile.
+                </p>
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    setIsSavedRecently(false);
+                  }}
+                  placeholder="+91 98XXXXXXXX"
+                  className="w-full px-4 py-2.5 rounded-xl glass-input text-sm text-slate-900 dark:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10"
+                />
+              </div>
+            )}
+
             {currentTabFields.map((field) => {
               const value = answers[field.id] !== undefined ? answers[field.id] : field.defaultValue;
 

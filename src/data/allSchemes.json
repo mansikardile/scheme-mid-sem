@@ -81,7 +81,8 @@
     "type": "Central Government",
     "category": [
       "women",
-      "senior_citizen"
+      "senior_citizen",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Additional Pension to Widow of Ex-Serviceman having Children. Provides structured benefits and empowerment under Government of India.",
@@ -96,6 +97,7 @@
       "Direct Cash Transfer",
       "Women",
       "Senior_citizen",
+      "Defence",
       "APWESMC"
     ],
     "eligibilityCriteria": {
@@ -24152,7 +24154,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Reimbursement of Fees of ST Students Studying in Sainik School Private Institutions. Provides structured benefits and empowerment under Government of India.",
@@ -24166,6 +24169,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Student",
+      "Defence",
       "ROFPSSSISSPI"
     ],
     "eligibilityCriteria": {
@@ -24507,7 +24511,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Tuition Fee Reimbursement of Sainik/Public Schools. Provides structured benefits and empowerment under Government of India.",
@@ -24521,6 +24526,7 @@
       "Central Government",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "TFROSPS"
     ],
     "eligibilityCriteria": {
@@ -65216,7 +65222,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Scholarship For Cadets Of Rashtriya Indian Military College (RIMC), Dehradun. Provides structured benefits and empowerment under Government of India.",
@@ -65230,6 +65237,7 @@
       "Central Government",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "SCRIMC"
     ],
     "eligibilityCriteria": {
@@ -65994,7 +66002,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Sainik School Sujanpur Tihra Scholarship Scheme. Provides structured benefits and empowerment under Government of India.",
@@ -66008,6 +66017,7 @@
       "Central Government",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "SSSTSS"
     ],
     "eligibilityCriteria": {
@@ -73855,7 +73865,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Marriage Grant for the Marriage of Daughters of Widows of Ex-servicemen (other than War Widows). Provides structured benefits and empowerment under Government of India.",
@@ -73869,6 +73880,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "MGMDWESMWW"
     ],
     "eligibilityCriteria": {
@@ -73925,7 +73937,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Marriage Grant to War Widows’ Daughters of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -73939,6 +73952,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "MGWWDESM"
     ],
     "eligibilityCriteria": {
@@ -73996,7 +74010,8 @@
     "type": "Central Government",
     "category": [
       "women",
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Marriage Grant for the Marriage of the Daughter of War Disabled Ex-Servicemen above 50% Disability. Provides structured benefits and empowerment under Government of India.",
@@ -74011,6 +74026,7 @@
       "Direct Cash Transfer",
       "Women",
       "Disability",
+      "Defence",
       "MGMDWDESMD"
     ],
     "eligibilityCriteria": {
@@ -74635,7 +74651,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Marriage Grant to Orphan Daughter of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -74649,6 +74666,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "MGODESM"
     ],
     "eligibilityCriteria": {
@@ -76691,7 +76709,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to Ex-Servicemen of and above the Age of 60 Years and their Widows. Provides structured benefits and empowerment under Government of India.",
@@ -76705,6 +76724,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "FAESMW"
     ],
     "eligibilityCriteria": {
@@ -76762,7 +76782,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to War Widows of Defence Forces. Provides structured benefits and empowerment under Government of India.",
@@ -76776,6 +76797,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "FAWWDF"
     ],
     "eligibilityCriteria": {
@@ -76833,7 +76855,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to Para/Tetra/Hemi Plegic Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -76846,7 +76868,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "FAPPESM"
     ],
     "eligibilityCriteria": {
@@ -77326,7 +77348,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to Blind Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -77340,6 +77363,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Disability",
+      "Defence",
       "FABESM"
     ],
     "eligibilityCriteria": {
@@ -77397,7 +77421,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to Disabled Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -77411,6 +77436,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Disability",
+      "Defence",
       "FADESM"
     ],
     "eligibilityCriteria": {
@@ -78247,7 +78273,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Financial Assistance to Orphan Children of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -78260,7 +78286,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "FAOCESM"
     ],
     "eligibilityCriteria": {
@@ -78388,7 +78414,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Ex-Gratia Grant for Disability to Defence Forces Personnel. Provides structured benefits and empowerment under Government of India.",
@@ -78402,6 +78429,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Disability",
+      "Defence",
       "E-GGDDFP"
     ],
     "eligibilityCriteria": {
@@ -78743,7 +78771,8 @@
     "type": "Central Government",
     "category": [
       "women",
-      "senior_citizen"
+      "senior_citizen",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Additional Pension to Widow of Ex-Serviceman having No Child. Provides structured benefits and empowerment under Government of India.",
@@ -78758,6 +78787,7 @@
       "Direct Cash Transfer",
       "Women",
       "Senior_citizen",
+      "Defence",
       "APWESMNC"
     ],
     "eligibilityCriteria": {
@@ -78815,7 +78845,8 @@
     "type": "Central Government",
     "category": [
       "senior_citizen",
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Additional Pension to 100% Disabled Ex-Serviceman having No Child. Provides structured benefits and empowerment under Government of India.",
@@ -78830,6 +78861,7 @@
       "Direct Cash Transfer",
       "Senior_citizen",
       "Disability",
+      "Defence",
       "APDEMNC"
     ],
     "eligibilityCriteria": {
@@ -78887,7 +78919,8 @@
     "type": "Central Government",
     "category": [
       "senior_citizen",
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Additional Pension to 100% Disabled Ex-Serviceman having Children. Provides structured benefits and empowerment under Government of India.",
@@ -78902,6 +78935,7 @@
       "Direct Cash Transfer",
       "Senior_citizen",
       "Disability",
+      "Defence",
       "APDESMC"
     ],
     "eligibilityCriteria": {
@@ -100658,7 +100692,8 @@
     "ministryOrOrganization": "Government of Puducherry",
     "type": "State Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Award of Scholarship to the Cadets Belonging to UT of Puducherry and Studying in Rashtriya Indian Military College, Dehradun. Provides structured benefits and empowerment under Puducherry.",
@@ -100672,6 +100707,7 @@
       "Puducherry State",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "ASCBUTPSRIMCD"
     ],
     "eligibilityCriteria": {
@@ -100729,7 +100765,8 @@
     "ministryOrOrganization": "Government of Tamil Nadu",
     "type": "State Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Grant of Annual Scholarship to the Students Belonging to UT of Puducherry Selected and Studying in the Sainik School, Amaravathi Nagar, Tamil Nadu. Provides structured benefits and empowerment under Tamil Nadu.",
@@ -100743,6 +100780,7 @@
       "Tamil Nadu State",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "GASSUTPSSATN"
     ],
     "eligibilityCriteria": {
@@ -101230,7 +101268,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Book Allowance to the Wards of Ex-Servicemen/Widows (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -101244,6 +101283,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "BAWESMW-SW"
     ],
     "eligibilityCriteria": {
@@ -101301,7 +101341,8 @@
     "type": "Central Government",
     "category": [
       "student",
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Reimbursement of Tuition Fees to the Wards of Ex-Servicemen/Widows (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -101316,6 +101357,7 @@
       "Scholarship & Fee Waiver",
       "Student",
       "Women",
+      "Defence",
       "RTFWESW-SW"
     ],
     "eligibilityCriteria": {
@@ -101372,7 +101414,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Grant to Meritorious Wards of Ex-Servicemen in Academics (Lump Sum Grant). Provides structured benefits and empowerment under Government of India.",
@@ -101385,7 +101427,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "GMWESMA-LSG"
     ],
     "eligibilityCriteria": {
@@ -101513,7 +101555,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Uniform Allowance to the Wards of Ex-Servicemen/Widows (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -101527,6 +101570,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "UAWESMW-SW"
     ],
     "eligibilityCriteria": {
@@ -113491,6 +113535,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
+      "defence",
       "unemployed"
     ],
     "benefitType": "Direct Cash Transfer",
@@ -113504,6 +113549,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
+      "Defence",
       "Unemployed",
       "GMWESNIL-SW"
     ],
@@ -113561,7 +113607,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Subsistence Allowance (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -113574,7 +113620,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "SA-AFFDF-SW"
     ],
     "eligibilityCriteria": {
@@ -113632,7 +113678,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Denture Grant (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -113645,7 +113691,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "DG-SW"
     ],
     "eligibilityCriteria": {
@@ -113772,7 +113818,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Funeral Grant (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -113785,7 +113831,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "FG-SW"
     ],
     "eligibilityCriteria": {
@@ -113842,6 +113888,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
+      "defence",
       "unemployed"
     ],
     "benefitType": "Skill Training & Certification",
@@ -113855,6 +113902,7 @@
     "tags": [
       "Central Government",
       "Skill Training & Certification",
+      "Defence",
       "Unemployed",
       "OTCI-CITABTCT-SW"
     ],
@@ -113912,7 +113960,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: One Time Cash Incentive towards acquiring BEd, BPEd, DTEd, PGDCA (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -113925,7 +113973,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "OTCA-BBDP-SW"
     ],
     "eligibilityCriteria": {
@@ -113982,7 +114030,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Festival Gift Coupons (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -113995,7 +114043,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "FGC-SW"
     ],
     "eligibilityCriteria": {
@@ -114053,7 +114101,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Marriage Grant for One Daughter (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114067,6 +114116,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Women",
+      "Defence",
       "MGOD"
     ],
     "eligibilityCriteria": {
@@ -114123,7 +114173,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Immediate Assistance for Severe Injury in Road/Fire Accident (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114136,7 +114186,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "IASIRFA-SW"
     ],
     "eligibilityCriteria": {
@@ -114194,7 +114244,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Hearing Aid Grant (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114207,7 +114257,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "HAG-SW"
     ],
     "eligibilityCriteria": {
@@ -114264,7 +114314,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Spectacle Grant (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114277,7 +114327,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "SG-SW"
     ],
     "eligibilityCriteria": {
@@ -114334,7 +114384,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: One Time Cash Incentive towards Learning Driving (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114347,7 +114397,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "OTCILD-SW"
     ],
     "eligibilityCriteria": {
@@ -114404,7 +114454,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Relief During Natural Calamities Such as Cyclone, Flood or Fire (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114417,7 +114467,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "RDNCCFF-SW"
     ],
     "eligibilityCriteria": {
@@ -114474,7 +114524,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Thatched House Repair Grant for Re-thatching & Repairs (Sainik Welfare). Provides structured benefits and empowerment under Government of India.",
@@ -114487,7 +114537,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "THRGRR-SW"
     ],
     "eligibilityCriteria": {
@@ -118083,7 +118133,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Scheme of Scholarship for Sainik Schools. Provides structured benefits and empowerment under Government of India.",
@@ -118097,6 +118148,7 @@
       "Central Government",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "SOSFSS"
     ],
     "eligibilityCriteria": {
@@ -120354,7 +120406,8 @@
     "type": "Central Government",
     "category": [
       "msme",
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Subsidized Loan / Capital",
     "shortDescription": "Official welfare scheme: \"Capital Investment Subsidy: Physically Handicapped Persons/ Ex-Servicemen\" under \"Motivation of Entrepreneurs to Start Industries and Fiscal Assistance to Industries\". Provides structured benefits and empowerment under Government of India.",
@@ -120369,6 +120422,7 @@
       "Subsidized Loan / Capital",
       "Msme",
       "Disability",
+      "Defence",
       "CIS:PHPES-MESIFAI"
     ],
     "eligibilityCriteria": {
@@ -137658,7 +137712,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Grant-in-Aid to Non-governmental Organisations Running Residential Homes for the Children, Aged, and Vulnerable Persons Under Social Defence. Provides structured benefits and empowerment under Government of India.",
@@ -137671,7 +137725,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "GIATNGORHCAVPUSD"
     ],
     "eligibilityCriteria": {
@@ -140417,7 +140471,8 @@
     "ministryOrOrganization": "Government of Assam",
     "type": "State Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Prime Minister’s Scholarship Scheme for the Wards of Central Armed Police Forces & Assam Rifles. Provides structured benefits and empowerment under Assam.",
@@ -140431,6 +140486,7 @@
       "Assam State",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "PMSSWCAPFAR"
     ],
     "eligibilityCriteria": {
@@ -161226,7 +161282,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Innovations for Defence Excellence. Provides structured benefits and empowerment under Government of India.",
@@ -161239,7 +161295,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "IDEX"
     ],
     "eligibilityCriteria": {
@@ -170427,7 +170483,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Scheme of Assistance for the Prevention of Alcoholism & Substance (Drugs) Abuse and for Social Defence Services: General Grant-in-Aid Programme for Financial Assistance in the Field of Social Defence. Provides structured benefits and empowerment under Government of India.",
@@ -170440,7 +170496,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "SAPA&SDASDS:GGIAPFAFSD"
     ],
     "eligibilityCriteria": {
@@ -172779,7 +172835,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "senior_citizen"
+      "senior_citizen",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: Swatantrata Sainik Samman Pension Scheme. Provides structured benefits and empowerment under Government of India.",
@@ -172793,6 +172850,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Senior_citizen",
+      "Defence",
       "SSSPS"
     ],
     "eligibilityCriteria": {
@@ -180980,7 +181038,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Equipment / Seeds / Raw Material",
     "shortDescription": "Official welfare scheme: Financial Assistance For Procuring Mobility Equipment To Disabled Ex-Servicemen (All Ranks). Provides structured benefits and empowerment under Government of India.",
@@ -180994,6 +181053,7 @@
       "Central Government",
       "Equipment / Seeds / Raw Material",
       "Disability",
+      "Defence",
       "FAPMEDESMAR"
     ],
     "eligibilityCriteria": {
@@ -199856,6 +199916,7 @@
     "type": "Central Government",
     "category": [
       "student",
+      "defence",
       "unemployed"
     ],
     "benefitType": "Skill Training & Certification",
@@ -199870,6 +199931,7 @@
       "Central Government",
       "Skill Training & Certification",
       "Student",
+      "Defence",
       "Unemployed",
       "MABCSTSS"
     ],
@@ -219975,7 +220037,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "student"
+      "student",
+      "defence"
     ],
     "benefitType": "Scholarship & Fee Waiver",
     "shortDescription": "Official welfare scheme: Scholarship For Cadets Of Sainik School Imphal. Provides structured benefits and empowerment under Government of India.",
@@ -219989,6 +220052,7 @@
       "Central Government",
       "Scholarship & Fee Waiver",
       "Student",
+      "Defence",
       "SCOSSI"
     ],
     "eligibilityCriteria": {
@@ -229256,7 +229320,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "disability"
+      "disability",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: RMEWF-Financial Assistance To 100% Disabled Child Of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -229270,6 +229335,7 @@
       "Central Government",
       "Direct Cash Transfer",
       "Disability",
+      "Defence",
       "RMEWF-DISABLED CHILD"
     ],
     "eligibilityCriteria": {
@@ -229542,7 +229608,8 @@
     "category": [
       "women",
       "senior_citizen",
-      "healthcare"
+      "healthcare",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: AFFDF-Financial Assistance For Treatment Of Serious Diseases To Non Pensioner Ex-Servicemen (All Ranks)/Widows. Provides structured benefits and empowerment under Government of India.",
@@ -229558,6 +229625,7 @@
       "Women",
       "Senior_citizen",
       "Healthcare",
+      "Defence",
       "AFFDF - SERIOUS DISEASE TREATMENT"
     ],
     "eligibilityCriteria": {
@@ -230259,7 +230327,8 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "healthcare"
+      "healthcare",
+      "defence"
     ],
     "benefitType": "Health & Insurance",
     "shortDescription": "Official welfare scheme: RMEWF-Financial Assistance For Medical Treatment Of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -230273,6 +230342,7 @@
       "Central Government",
       "Health & Insurance",
       "Healthcare",
+      "Defence",
       "RMEWF"
     ],
     "eligibilityCriteria": {
@@ -231674,7 +231744,8 @@
     "type": "Central Government",
     "category": [
       "student",
-      "women"
+      "women",
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: RMEWF-Financial Assistance For Education Of Children & Widows Of Ex-Servicemen. Provides structured benefits and empowerment under Government of India.",
@@ -231689,6 +231760,7 @@
       "Direct Cash Transfer",
       "Student",
       "Women",
+      "Defence",
       "RMEWF - EDUCATION"
     ],
     "eligibilityCriteria": {
@@ -231747,6 +231819,7 @@
     "type": "Central Government",
     "category": [
       "women",
+      "defence",
       "unemployed"
     ],
     "benefitType": "Skill Training & Certification",
@@ -231761,6 +231834,7 @@
       "Central Government",
       "Skill Training & Certification",
       "Women",
+      "Defence",
       "Unemployed",
       "RMEWF -VOCATIONAL TRAINING"
     ],
@@ -231819,7 +231893,7 @@
     "ministryOrOrganization": "Government of India Ministries",
     "type": "Central Government",
     "category": [
-      "general"
+      "defence"
     ],
     "benefitType": "Direct Cash Transfer",
     "shortDescription": "Official welfare scheme: RMEWF-Financial Assistance For Ex-Servicemen In Penury. Provides structured benefits and empowerment under Government of India.",
@@ -231832,7 +231906,7 @@
     "tags": [
       "Central Government",
       "Direct Cash Transfer",
-      "General",
+      "Defence",
       "RMEWF-PENURY"
     ],
     "eligibilityCriteria": {

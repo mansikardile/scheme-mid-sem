@@ -1,8 +1,19 @@
 import type { Scheme } from '../types';
 
 export interface EmailAlertResult {
-  status: 'sent_emailjs' | 'opened_mailto' | 'error';
+  status: 'sent_backend' | 'sent_emailjs' | 'opened_mailto' | 'error';
   message: string;
+}
+
+export interface SmsAlertResult {
+  sent: boolean;
+  message: string;
+}
+
+export interface MultiChannelAlertResult {
+  emailSent: boolean;
+  smsSent: boolean;
+  summary: string;
 }
 
 const NOTIFY_PREFS_KEY = 'scheme_sathi_notify_prefs';
@@ -173,8 +184,49 @@ export function downloadSchemeCalendarReminder(scheme: Scheme): { reminderDate: 
   return { reminderDate: start, isExactDeadline };
 }
 
+export async function sendSchemeBackendNotification(
+  scheme: Scheme,
+  channel: 'email' | 'sms' | 'both',
+  recipientEmail?: string,
+  recipientPhone?: string,
+  recipientName?: string
+): Promise<{
+  ok: boolean;
+  email?: { sent: boolean; to?: string; reason?: string };
+  sms?: { sent: boolean; to?: string; provider?: string; reason?: string };
+} | null> {
+  try {
+    const res = await fetch('/api/notifications/send', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        channel,
+        scheme: {
+          id: scheme.id,
+          title: scheme.title,
+          ministryOrOrganization: scheme.ministryOrOrganization,
+          financialBenefitText: scheme.financialBenefitText,
+          deadline: scheme.deadline,
+          officialPortalUrl: scheme.officialPortalUrl,
+          requiredDocuments: (scheme.requiredDocuments || []).slice(0, 6),
+        },
+        email: recipientEmail,
+        phone: recipientPhone,
+        name: recipientName,
+      }),
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    return { ok: true, ...data };
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Send a scheme summary & deadline alert via EmailJS (if configured) or open a pre-filled mailto draft.
+ * Send a scheme summary & deadline alert via Backend SMTP, EmailJS, or mailto draft fallback.
  */
 export async function sendSchemeEmailAlert(
   scheme: Scheme,
@@ -182,6 +234,16 @@ export async function sendSchemeEmailAlert(
   recipientName?: string
 ): Promise<EmailAlertResult> {
   const email = (recipientEmail || '').trim();
+
+  // 1. Try real backend SMTP email first
+  const backendRes = await sendSchemeBackendNotification(scheme, 'email', email, undefined, recipientName);
+  if (backendRes?.email?.sent) {
+    return {
+      status: 'sent_backend',
+      message: `Email sent to ${backendRes.email.to || email}`,
+    };
+  }
+
   const docsList = (scheme.requiredDocuments || [])
     .slice(0, 6)
     .map(d => `• ${d.name}${d.mandatory ? ' (Mandatory)' : ''}`)
@@ -249,5 +311,33 @@ export async function sendSchemeEmailAlert(
     message: email
       ? `Opened email draft for ${email}`
       : 'Opened email draft in your mail app',
+  };
+}
+
+/**
+ * Send an SMS alert for a scheme via the backend (/api/notifications/send).
+ */
+export async function sendSchemeSmsAlert(
+  scheme: Scheme,
+  recipientPhone?: string,
+  recipientName?: string
+): Promise<SmsAlertResult> {
+  const phone = (recipientPhone || '').trim();
+  const backendRes = await sendSchemeBackendNotification(scheme, 'sms', undefined, phone, recipientName);
+  if (!backendRes) {
+    return {
+      sent: false,
+      message: 'Please sign in and ensure the backend server is running to send SMS alerts.',
+    };
+  }
+  if (backendRes.sms?.sent) {
+    return {
+      sent: true,
+      message: `SMS sent to ${backendRes.sms.to || phone}`,
+    };
+  }
+  return {
+    sent: false,
+    message: backendRes.sms?.reason || 'SMS could not be sent. Check your phone number in Profile.',
   };
 }

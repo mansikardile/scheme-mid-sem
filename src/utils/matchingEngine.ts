@@ -19,21 +19,25 @@ export function evaluateSchemeEligibility(
   let score = 95;
   let isDisqualified = false;
 
-  // Extract applicant details with safe defaults
+  // Extract applicant details with safe defaults (preserve 0 values cleanly)
   const userCategory = primaryCategory || (answers.category as CategoryType) || 'student';
-  const age = Number(answers.age) || 20;
+  const age = answers.age !== undefined && answers.age !== '' ? Number(answers.age) : 20;
   const gender = (answers.gender || 'Female').trim();
   const caste = (answers.casteCategory || 'General').trim();
   const userState = (answers.state || 'Maharashtra').trim();
-  const annualIncome = Number(answers.annualIncome) || 150000;
+  const annualIncome =
+    answers.annualIncome !== undefined && answers.annualIncome !== ''
+      ? Number(answers.annualIncome)
+      : 150000;
   const employmentStatus = (answers.employmentStatus || 'Student').trim();
   const landHoldingAcres = Number(answers.landHoldingAcres) || 0;
   const hasDisability = Boolean(answers.hasDisability);
   const disabilityPercentage = Number(answers.disabilityPercentage) || 0;
   const isPregnantOrLactating = Boolean(answers.isPregnantOrLactating);
   const hasGirlChildUnder10 = Boolean(answers.hasGirlChildUnder10);
+  const hasUdyamRegistration = Boolean(answers.hasUdyamRegistration);
   const houseType = answers.houseType || 'SemiPucca';
-  const isBPL = answers.rationCardType === 'BPL' || answers.rationCardType === 'AAY' || annualIncome <= 200000;
+  const isBPL = answers.rationCardType === 'BPL' || answers.rationCardType === 'AAY' || annualIncome <= 120000;
   const defenceStatus = answers.defenceStatus || 'None';
 
   const isDefenceAffiliated = userCategory === 'defence' || 
@@ -96,11 +100,13 @@ export function evaluateSchemeEligibility(
     }
   }
 
-  // B. Content-based state exclusivity check (many raw state schemes state names in title/tags)
+  // B. Content-based state exclusivity check using word boundaries (avoids 'goa' matching 'goal')
   for (const st of INDIAN_STATES_AND_UTS) {
-    if (st.toLowerCase() !== userState.toLowerCase() && fullText.includes(st.toLowerCase())) {
-      // If mentions another state and not user's state or national central keywords
-      if (!fullText.includes(userState.toLowerCase()) && !fullText.includes('all india') && !fullText.includes('central government')) {
+    const stLower = st.toLowerCase();
+    const stRegex = new RegExp(`\\b${stLower.replace(/\s+/g, '\\s+')}\\b`, 'i');
+    if (stLower !== userState.toLowerCase() && stRegex.test(fullText)) {
+      const userStateRegex = new RegExp(`\\b${userState.toLowerCase().replace(/\s+/g, '\\s+')}\\b`, 'i');
+      if (!userStateRegex.test(fullText) && !fullText.includes('all india') && !fullText.includes('central government')) {
         unmetPoints.push(`State-specific scheme for ${st} (Applicant domicile: ${userState})`);
         isDisqualified = true;
         score -= 60;
@@ -203,7 +209,7 @@ export function evaluateSchemeEligibility(
   }
 
   // ==========================================
-  // 5. CASTE / SOCIAL CATEGORY
+  // 5. CASTE / SOCIAL CATEGORY & BPL CHECKS
   // ==========================================
   if (crit.castes && !crit.castes.includes('All')) {
     if (crit.castes.includes(caste as any)) {
@@ -211,6 +217,40 @@ export function evaluateSchemeEligibility(
       score += 10;
     } else {
       unmetPoints.push(`Targeted specifically towards ${crit.castes.join(' / ')} categories (Applicant: ${caste})`);
+      isDisqualified = true;
+      score -= 50;
+    }
+  } else {
+    // Content-based caste/minority exclusivity when structured castes are absent
+    const titleLower = (scheme.title || '').toLowerCase();
+    const exclusiveCasteRules: { label: string; pattern: RegExp; allowed: string[] }[] = [
+      { label: 'SC (Scheduled Caste)', pattern: /\b(scheduled caste|sc students?|sc category|for sc)\b/i, allowed: ['SC'] },
+      { label: 'ST (Scheduled Tribe)', pattern: /\b(scheduled tribe|st students?|st category|for st|tribal)\b/i, allowed: ['ST'] },
+      { label: 'OBC / VJNT / SEBC', pattern: /\b(obc|vjnt|sbc|sebc|other backward class)\b/i, allowed: ['OBC'] },
+      { label: 'Minority', pattern: /\b(minority|minorities|muslim|christian|sikh|buddhist|jain|parsi)\b/i, allowed: ['Minority'] },
+      { label: 'EWS', pattern: /\b(ews|economically weaker section)\b/i, allowed: ['EWS', 'General'] },
+    ];
+    for (const rule of exclusiveCasteRules) {
+      if (rule.pattern.test(titleLower)) {
+        if (rule.allowed.includes(caste)) {
+          matchedPoints.push(`Title-matched category eligibility (${rule.label})`);
+          score += 8;
+        } else {
+          unmetPoints.push(`Exclusive to ${rule.label} applicants (Applicant: ${caste})`);
+          isDisqualified = true;
+          score -= 50;
+        }
+        break;
+      }
+    }
+  }
+
+  if (crit.isBPLOnly) {
+    if (isBPL) {
+      matchedPoints.push('BPL / Antyodaya / low-income household criterion satisfied');
+      score += 10;
+    } else {
+      unmetPoints.push('Restricted to BPL / Antyodaya cardholders or households under ₹1.2L/yr');
       isDisqualified = true;
       score -= 50;
     }
@@ -269,8 +309,39 @@ export function evaluateSchemeEligibility(
   }
 
   // ==========================================
-  // 8. PRIMARY DOMAIN ALIGNMENT
+  // 8. PRIMARY DOMAIN ALIGNMENT & STRUCTURED FLAGS
   // ==========================================
+  if (crit.isStudentOnly && !isStudentAffiliated) {
+    unmetPoints.push('Restricted to enrolled students');
+    isDisqualified = true;
+    score -= 50;
+  }
+  if (crit.isFarmerOnly && !isFarmerAffiliated) {
+    unmetPoints.push('Restricted to active farmers / agricultural cultivators');
+    isDisqualified = true;
+    score -= 50;
+  }
+  if (crit.isDefenceOnly && !isDefenceAffiliated) {
+    unmetPoints.push('Restricted to Armed Forces personnel, veterans, or dependents');
+    isDisqualified = true;
+    score -= 50;
+  }
+  if (crit.requiresUdyamRegistration && !hasUdyamRegistration && !isMSMEAffiliated) {
+    unmetPoints.push('Requires Udyam / MSME enterprise registration');
+    isDisqualified = true;
+    score -= 40;
+  }
+  if (crit.minLandSizeAcres !== undefined && landHoldingAcres < crit.minLandSizeAcres) {
+    unmetPoints.push(`Requires at least ${crit.minLandSizeAcres} acres of agricultural land`);
+    isDisqualified = true;
+    score -= 45;
+  }
+  if (crit.maxLandSizeAcres !== undefined && landHoldingAcres > crit.maxLandSizeAcres) {
+    unmetPoints.push(`Landholding (${landHoldingAcres} acres) exceeds ${crit.maxLandSizeAcres}-acre limit`);
+    isDisqualified = true;
+    score -= 45;
+  }
+
   if (userCategory === 'student') {
     // Exclude schemes purely for other domains
     if (categories.includes('farmer') || categories.includes('defence') || categories.includes('disability')) {
@@ -369,6 +440,55 @@ export function evaluateSchemeEligibility(
 
     if (!isWomenRelevant && !isUniversalIdentity) {
       unmetPoints.push('Not directly aligned with women & child welfare initiatives');
+      isDisqualified = true;
+      score -= 50;
+    } else {
+      score += 15;
+    }
+  } else if (userCategory === 'healthcare') {
+    const isHealthRelevant = categories.includes('healthcare') ||
+      ['health', 'medical', 'hospital', 'ayushman', 'insurance', 'clinic', 'arogya', 'swasthya', 'treatment'].some(k => fullText.includes(k));
+    if (!isHealthRelevant) {
+      unmetPoints.push('Not directly aligned with healthcare & medical coverage');
+      isDisqualified = true;
+      score -= 50;
+    } else {
+      score += 15;
+    }
+  } else if (userCategory === 'housing') {
+    const isHousingRelevant = categories.includes('housing') ||
+      ['housing', 'awas', 'home', 'shelter', 'pucca', 'gramin', 'urban', 'sanitation', 'ujjwala'].some(k => fullText.includes(k));
+    if (!isHousingRelevant) {
+      unmetPoints.push('Not directly aligned with housing & household infrastructure');
+      isDisqualified = true;
+      score -= 50;
+    } else {
+      score += 15;
+    }
+  } else if (userCategory === 'senior_citizen') {
+    const isSeniorRelevant = categories.includes('senior_citizen') || categories.includes('healthcare') ||
+      ['senior', 'pension', 'old age', 'elderly', 'varishtha', 'vridha', 'ayushman', 'retirement'].some(k => fullText.includes(k));
+    if (!isSeniorRelevant) {
+      unmetPoints.push('Not directly aligned with senior citizen & pension welfare');
+      isDisqualified = true;
+      score -= 50;
+    } else {
+      score += 15;
+    }
+  } else if (userCategory === 'unemployed') {
+    const isSkillRelevant = categories.includes('unemployed') || categories.includes('msme') ||
+      ['skill', 'employment', 'training', 'rozgar', 'apprentice', 'internship', 'placement', 'self-employed', 'loan'].some(k => fullText.includes(k));
+    if (!isSkillRelevant) {
+      unmetPoints.push('Not directly aligned with skill training & employment');
+      isDisqualified = true;
+      score -= 50;
+    } else {
+      score += 15;
+    }
+  } else if (userCategory === 'disability') {
+    const isDisRelevant = categories.includes('disability') || hasDisabilityKeyword;
+    if (!isDisRelevant) {
+      unmetPoints.push('Not directly aligned with Divyangjan / disability welfare');
       isDisqualified = true;
       score -= 50;
     } else {

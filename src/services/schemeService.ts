@@ -24,6 +24,52 @@ class SchemeService {
 
   constructor() {
     this.initDatabase();
+    void this.syncLiveMahadbtSchemes();
+  }
+
+  /**
+   * Syncs latest MahaDBT2 schemes from backend (auto-refreshed every 7 days)
+   * so newly added schemes appear and removed ones are pruned.
+   */
+  public async syncLiveMahadbtSchemes(): Promise<void> {
+    if (typeof window === 'undefined') return;
+    try {
+      const res = await fetch('/api/schemes/mahadbt', { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!Array.isArray(data?.schemes) || data.schemes.length === 0) return;
+
+      const freshMahadbt = data.schemes as Scheme[];
+      const nonMahadbt = this.masterSchemes.filter(
+        s => !s.id.startsWith('mahadbt2-') && !s.id.startsWith('mahadbt-')
+      );
+
+      const seen = new Set<string>();
+      const merged: Scheme[] = [];
+
+      for (const s of freshMahadbt) {
+        if (!seen.has(s.id)) {
+          seen.add(s.id);
+          if (s.slug) seen.add(s.slug);
+          merged.push(s);
+        }
+      }
+      for (const s of nonMahadbt) {
+        const key = s.slug || s.id;
+        if (!seen.has(s.id) && !seen.has(key)) {
+          merged.push(s);
+        }
+      }
+
+      this.masterSchemes = merged;
+      this.schemeMap.clear();
+      for (const s of merged) {
+        this.schemeMap.set(s.id, s);
+        if (s.slug) this.schemeMap.set(s.slug, s);
+      }
+    } catch {
+      // Keep bundled mahadbtSchemes.json if backend is unreachable
+    }
   }
 
   private initDatabase() {

@@ -12,7 +12,11 @@ async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T>
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error || `Request failed (${res.status})`) as Error & {
+    const friendlyMessage =
+      res.status === 502 || res.status === 503 || res.status === 504
+        ? 'Backend server (port 8080) is not responding. Please ensure the server is running and try again.'
+        : data.error || `Request failed (${res.status})`;
+    const err = new Error(friendlyMessage) as Error & {
       code?: string;
       status?: number;
     };

@@ -1,91 +1,68 @@
-# Government Schemes (Scheme Sathi) 🇮🇳
+# Scheme Sathi — Universal Welfare, Scholarship & GR Discovery Platform 🇮🇳
 
-> **Scheme Sathi** is an intelligent, real-time national welfare and grant discovery engine engineered for Indian citizens. The platform dynamically matches users against **Central, State, and Corporate CSR schemes** using a multidimensional 28-parameter rule-based eligibility engine.
-
-[![Vite](https://img.shields.io/badge/Vite-8.3-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
-[![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Supabase](https://img.shields.io/badge/Supabase-Database%20%26%20Auth-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com/)
+> **Scheme Sathi** is an intelligent welfare, scholarship, and Government Resolution (GR) discovery platform for Indian citizens. It matches users against **Central, Maharashtra State (MahaDBT2), AICTE, Buddy4Study, myScheme, and CSR schemes** using a 28-parameter eligibility engine, backed by **AWS Cognito**, **AWS DynamoDB**, and **Google Gemini Flash-Lite**.
 
 ---
 
-## 🌟 Key Features
+## ✅ Implemented Features & Verification Status
 
-- **3,200+ Verified Government & CSR Schemes**: Comprehensive database aggregating Central Ministries, State Governments, and Corporate Foundation CSR initiatives (Tata Trusts, Reliance, Infosys).
-- **28-Parameter Multi-Dimensional Matching Engine**: Real-time evaluation taking into account demographics, household economic thresholds, education, agricultural assets, enterprise type, and disability factors.
-- **Interactive Eligibility Assessment Wizard**: Intuitive multi-step questionnaire guiding citizens through qualification parameters with instant benefit calculation.
-- **Modern Obsidian & Glassmorphic UI**: High-fidelity interface with smooth momentum scrolling (Lenis), Framer Motion physics, dynamic 3D scenes (Spline & Canvas parallax), and dark/light modes.
-- **Secure Authentication & Cloud Synchronization**: Supabase PostgreSQL database integration with row-level security, encrypted localStorage caching, and duplicate registration protection.
-- **Offline & Responsive Resilience**: Fully responsive on mobile, tablet, and desktop devices with fast client-side query indexing.
-
----
-
-## 🏗️ Technical Stack
-
-- **Frontend**: React 19, TypeScript, Vite
-- **Styling & Animations**: TailwindCSS, Framer Motion, Lenis Smooth Scroll
-- **3D & Parallax**: Spline Runtime, Canvas 2D/3D Parallax
-- **Backend & Persistence**: Supabase (PostgreSQL & Auth), LocalStorage fallback
-- **Icons**: Lucide React
+| Requirement | Status | Implementation Details |
+|---|---|---|
+| **GR Changes & Notifications** | ✅ Implemented | Extracts **147 official MahaDBT2 GR PDFs (शासन निर्णय)** during the 7-day auto-sync (`server/mahadbtSync.mjs`), served via `GET /api/schemes/gr-notifications` and displayed in the Navbar **Bell / GR Notifications Modal** (`src/components/NotificationsModal.tsx`). |
+| **Database Hosting & Auth** | ✅ Implemented | Hosted on **AWS DynamoDB** (`server/db.mjs`) for user profiles & saved schemes, and **AWS Cognito** (`server/auth.mjs`) with `httpOnly` cookie sessions. |
+| **AICTE & Scheme Datasets** | ✅ Bundled (Static) | Includes **120** AICTE scheme references alongside MahaDBT2 (**180** live-synced schemes), Buddy4Study, and myScheme datasets. *(Note: MahaDBT2 syncs automatically every 7 days; live AICTE portal scraping is not yet automated.)* |
+| **Source Attribution** | ✅ Implemented | Official portal links and issuing department/ministry citations are displayed in `Footer.tsx`, `SchemeDetailModal.tsx`, and `NotificationsModal.tsx`. |
+| **Disclaimer** | ✅ Implemented | Clear informational disclaimer advising users to verify final eligibility, deadlines, and GR rules on official government portals before applying. |
+| **Eligibility Accuracy** | ✅ Implemented | Strict 28-parameter eligibility evaluation (`src/utils/eligibilityEngine.ts`) prioritizing MahaDBT → Buddy4Study → myScheme. *(Automated E2E/unit test coverage across all scheme rules is planned.)* |
+| **Security, Load Balancing & Scalability** | ⚙️ Baseline Hardened | Express security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`), per-IP rate limiting (`/api/auth`, `/api/chat`, `/api`), `gzip` compression, and `trust proxy` for reverse-proxy/AWS App Runner load balancing. *(Formal load testing & security penetration testing are not yet run.)* |
+| **AI Assistant & Alerts** | ✅ Implemented | **Gemini Flash-Lite** conversational & multilingual voice helper (`server/gemini.mjs`) with citizen profile memory, plus **Gmail SMTP** email alerts (`server/notifications.mjs`) and **`.ics` phone calendar reminders** (`src/utils/alerts.ts`). |
 
 ---
 
-## 🚀 Getting Started
+## 🏗️ Tech Stack
+
+- **Frontend:** React 19, TypeScript, Vite 8, TailwindCSS, Lucide React, Lenis Smooth Scroll
+- **Backend:** Node.js + Express (`server/index.mjs`)
+- **Cloud Database & Auth:** AWS DynamoDB (`ap-southeast-2`), AWS Cognito
+- **AI Assistant:** Google Gemini Flash-Lite (`@google/genai` / SSE streaming)
+- **Notifications:** Nodemailer (Gmail SMTP) & `.ics` Calendar Alerts
+- **Live Sync:** MahaDBT2 & Farmer portal HTML/GR parser (`server/mahadbtSync.mjs`, 7-day cycle)
+
+---
+
+## 🌐 Official Data Sources
+
+- **MahaDBT2 & Official GRs:** https://mahadbt2.maharashtra.gov.in  
+- **myScheme (National Portal):** https://www.myscheme.gov.in  
+- **National Scholarship Portal (NSP):** https://scholarships.gov.in  
+- **AICTE Scholarships:** https://www.aicte-india.org  
+- **Buddy4Study:** https://www.buddy4study.com  
+
+---
+
+## 🚀 Running Locally
 
 ### Prerequisites
+- Node.js 18+
+- `.env` configured with AWS (`AWS_REGION`, `COGNITO_USER_POOL_ID`, `COGNITO_CLIENT_ID`, DynamoDB table names), `GEMINI_API_KEY`, and optional `SMTP_*` variables.
 
-- Node.js (v18 or higher recommended)
-- npm or yarn
-
-### Installation
-
+### Commands
 ```bash
-# Clone the repository
-git clone https://github.com/Talmberg/Government-Schemes.git
-cd Government-Schemes
-
-# Install dependencies
+# 1. Install dependencies
 npm install
 
-# Start local development server
+# 2. Start Backend API (port 8080)
+node --env-file-if-exists=.env server/index.mjs
+
+# 3. Start Frontend Dev Server (port 5173)
 npm run dev
-```
 
-### Production Build
-
-```bash
+# 4. Production Build
 npm run build
-npm run preview
 ```
-
-### 🐳 Run with Docker
-
-You can containerize and run the complete application with Docker and Nginx:
-
-```bash
-# Build and run with Docker Compose (mapped to port 3000)
-docker compose up --build -d
-
-# Check running status
-docker compose ps
-
-# View logs
-docker compose logs -f
-
-# Stop containers
-docker compose down
-```
-Open **http://localhost:3000** in your browser.
 
 ---
 
-## 📖 System Documentation
+## ⚠️ Disclaimer
 
-For detailed technical specifications, matching algorithms, mathematical scoring models, and database schemas, see [DOCUMENTATION.md](./DOCUMENTATION.md).
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License.
+Scheme Sathi is an **informational discovery and eligibility-matching aid**, not an official government website or legal/financial advisory service. Eligibility scores, benefit amounts, AI assistant replies, and GR summaries are provided for guidance only — citizens must verify final terms, documents, and deadlines directly on the respective official government portal before submitting an application.

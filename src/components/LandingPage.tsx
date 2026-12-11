@@ -210,7 +210,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
   ];
 
   return (
-    <div className="relative w-full overflow-hidden bg-[#070A12] text-white">
+    <div className="relative w-full overflow-hidden bg-slate-50 dark:bg-[#070A12] text-slate-900 dark:text-white transition-colors">
       {/* Dynamic Background Parallax Glowing Orbs */}
       <motion.div 
         style={{ y: backgroundY1 }}
@@ -238,24 +238,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20"
         >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-            <ParallaxCard className="p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 shadow-2xl backdrop-blur-xl text-center hover:border-amber-500/40">
+            <ParallaxCard className="p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-xl text-center hover:border-amber-500/40">
               <div className="text-2xl sm:text-4xl font-extrabold text-brand-accent font-display">₹14.8L Cr</div>
-              <div className="text-xs text-slate-400 font-medium mt-1">National Welfare Corpus</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">National Welfare Corpus</div>
             </ParallaxCard>
             
-            <ParallaxCard className="p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 shadow-2xl backdrop-blur-xl text-center hover:border-emerald-500/40">
-              <div className="text-2xl sm:text-4xl font-extrabold text-emerald-400 font-display">3,280+</div>
-              <div className="text-xs text-slate-400 font-medium mt-1">Active Verified Schemes</div>
+            <ParallaxCard className="p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-xl text-center hover:border-emerald-500/40">
+              <div className="text-2xl sm:text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">3,600+</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">Active Verified Schemes</div>
             </ParallaxCard>
 
-            <ParallaxCard className="p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 shadow-2xl backdrop-blur-xl text-center hover:border-cyan-500/40">
-              <div className="text-2xl sm:text-4xl font-extrabold text-cyan-400 font-display">28 States</div>
-              <div className="text-xs text-slate-400 font-medium mt-1">Central & State Coverage</div>
+            <ParallaxCard className="p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-xl text-center hover:border-cyan-500/40">
+              <div className="text-2xl sm:text-4xl font-extrabold text-cyan-600 dark:text-cyan-400 font-display">28 States</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">Central & State Coverage</div>
             </ParallaxCard>
 
-            <ParallaxCard className="p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 shadow-2xl backdrop-blur-xl text-center hover:border-indigo-500/40">
-              <div className="text-2xl sm:text-4xl font-extrabold text-indigo-400 font-display">100% DBT</div>
-              <div className="text-xs text-slate-400 font-medium mt-1">Direct Bank Account Transfer</div>
+            <ParallaxCard className="p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-2xl backdrop-blur-xl text-center hover:border-indigo-500/40">
+              <div className="text-2xl sm:text-4xl font-extrabold text-indigo-600 dark:text-indigo-400 font-display">100% DBT</div>
+              <div className="text-xs text-slate-600 dark:text-slate-400 font-medium mt-1">Direct Bank Account Transfer</div>
             </ParallaxCard>
           </div>
         </motion.section>
@@ -263,13 +263,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* SECTION 3: CITIZEN CATEGORIES EXPLORER WITH 3D TILT PARALLAX */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-20">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <span className="badge-pill bg-brand-accent/20 text-brand-accent border border-brand-accent/40">
+          <span className="badge-pill bg-brand-accent/15 text-brand-accent border border-brand-accent/30">
             Citizen Segments
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-display">
             Tailored For Every Indian Citizen
           </h2>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             Select your category to explore dedicated schemes, subsidies, and scholarships designed for your livelihood.
           </p>
         </div>
@@ -281,14 +281,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <ParallaxCard
                 key={cat.id}
                 onClick={() => onExploreCategory(cat.id)}
-                className="group relative p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 cursor-pointer overflow-hidden flex flex-col justify-between hover:border-brand-accent/50 shadow-2xl transition-all"
+                className="group relative p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 cursor-pointer overflow-hidden flex flex-col justify-between hover:border-brand-accent/50 shadow-lg dark:shadow-2xl transition-all"
               >
                 {/* Ambient Card Background Glow */}
                 <div className={`absolute inset-0 bg-gradient-to-br ${cat.color} opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
 
                 <div className="relative z-10 space-y-4">
                   <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-slate-900 border border-white/15 flex items-center justify-center text-white group-hover:scale-110 transition-transform shadow-md">
+                    <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/15 flex items-center justify-center text-slate-900 dark:text-white group-hover:scale-110 transition-transform shadow-sm">
                       <Icon className="w-6 h-6 text-brand-accent" />
                     </div>
                     <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${cat.badgeColor}`}>
@@ -297,16 +297,16 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   </div>
 
                   <div>
-                    <h3 className="text-lg font-bold text-white group-hover:text-brand-accent transition-colors">
+                    <h3 className="text-lg font-bold text-slate-900 dark:text-white group-hover:text-brand-accent transition-colors">
                       {cat.title}
                     </h3>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">
                       {cat.highlight}
                     </p>
                   </div>
                 </div>
 
-                <div className="relative z-10 pt-6 mt-4 border-t border-white/10 flex items-center justify-between text-xs font-semibold text-slate-400 group-hover:text-white transition-colors">
+                <div className="relative z-10 pt-6 mt-4 border-t border-slate-200 dark:border-white/10 flex items-center justify-between text-xs font-semibold text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
                   <span>Explore Schemes</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
@@ -321,7 +321,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         style={{ y: calculatorY }}
         className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20"
       >
-        <div className="p-8 sm:p-12 rounded-3xl bg-[#090D1A]/95 border border-brand-accent/35 relative overflow-hidden shadow-2xl">
+        <div className="p-8 sm:p-12 rounded-3xl bg-white dark:bg-[#090D1A]/95 border border-brand-accent/35 relative overflow-hidden shadow-xl dark:shadow-2xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-7 space-y-6">
               <div className="flex items-center gap-2">
@@ -331,18 +331,18 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </span>
               </div>
 
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-display">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-display">
                 Try a Quick Calculation Before Signing Up
               </h2>
 
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                 Adjust the sliders and see how our engine estimates your eligible schemes in real time.
               </p>
 
               {/* Sliders */}
               <div className="space-y-4">
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
+                  <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     <span>Category</span>
                     <span className="text-brand-accent font-bold capitalize">{calcCategory}</span>
                   </div>
@@ -353,8 +353,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         onClick={() => setCalcCategory(c)}
                         className={`py-2 text-[11px] font-bold rounded-xl border capitalize transition-all cursor-pointer ${
                           calcCategory === c 
-                            ? 'bg-brand-accent/25 border-brand-accent text-white shadow-md' 
-                            : 'bg-slate-900 border-white/10 text-slate-400 hover:text-white'
+                            ? 'bg-brand-accent/15 dark:bg-brand-accent/25 border-brand-accent text-brand-accent dark:text-white shadow-sm' 
+                            : 'bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {c}
@@ -364,9 +364,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
+                  <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     <span>Applicant Age</span>
-                    <span className="text-cyan-400 font-bold">{calcAge} Years</span>
+                    <span className="text-cyan-600 dark:text-cyan-400 font-bold">{calcAge} Years</span>
                   </div>
                   <input
                     type="range"
@@ -374,14 +374,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     max={80}
                     value={calcAge}
                     onChange={(e) => setCalcAge(Number(e.target.value))}
-                    className="w-full accent-brand-accent h-2 bg-slate-800 rounded-lg cursor-pointer"
+                    className="w-full accent-brand-accent h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
                   />
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-xs font-semibold text-slate-300 mb-1.5">
+                  <div className="flex justify-between text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     <span>Annual Family Income</span>
-                    <span className="text-emerald-400 font-bold">₹{calcIncome.toLocaleString('en-IN')} / yr</span>
+                    <span className="text-emerald-600 dark:text-emerald-400 font-bold">₹{calcIncome.toLocaleString('en-IN')} / yr</span>
                   </div>
                   <input
                     type="range"
@@ -390,7 +390,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     step={25000}
                     value={calcIncome}
                     onChange={(e) => setCalcIncome(Number(e.target.value))}
-                    className="w-full accent-emerald-500 h-2 bg-slate-800 rounded-lg cursor-pointer"
+                    className="w-full accent-emerald-500 h-2 bg-slate-200 dark:bg-slate-800 rounded-lg cursor-pointer"
                   />
                 </div>
               </div>
@@ -398,19 +398,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
             {/* Calculation Result Box with 3D Organic Tilt */}
             <div className="lg:col-span-5">
-              <ParallaxCard className="p-6 rounded-3xl bg-[#0F162A]/95 border border-white/15 text-center space-y-5 shadow-2xl">
-                <div className="text-xs font-semibold text-slate-400">Estimated Match Summary</div>
+              <ParallaxCard className="p-6 rounded-3xl bg-slate-50 dark:bg-[#0F162A]/95 border border-slate-200 dark:border-white/15 text-center space-y-5 shadow-lg dark:shadow-2xl">
+                <div className="text-xs font-semibold text-slate-500 dark:text-slate-400">Estimated Match Summary</div>
 
-                <div className="p-4 rounded-2xl bg-slate-900/80 border border-white/10">
-                  <div className="text-4xl font-extrabold text-emerald-400 font-display">
+                <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-white/10">
+                  <div className="text-4xl font-extrabold text-emerald-600 dark:text-emerald-400 font-display">
                     {estimatedMatches.length} Schemes
                   </div>
-                  <div className="text-xs text-slate-300 mt-1">High Probability Match</div>
+                  <div className="text-xs text-slate-600 dark:text-slate-300 mt-1">High Probability Match</div>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-brand-accent/15 border border-brand-accent/40">
+                <div className="p-4 rounded-2xl bg-brand-accent/10 dark:bg-brand-accent/15 border border-brand-accent/35">
                   <div className="text-xs font-semibold text-brand-accent">Potential Value</div>
-                  <div className="text-2xl font-extrabold text-white font-display mt-0.5">
+                  <div className="text-2xl font-extrabold text-slate-900 dark:text-white font-display mt-0.5">
                     ₹{(estimatedCorpus / 100000).toFixed(2)} Lakhs
                   </div>
                 </div>
@@ -431,13 +431,13 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* SECTION 5: HOW IT WORKS (4 STEPS) */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 relative z-20">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
-          <span className="badge-pill bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+          <span className="badge-pill bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             Streamlined Process
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white font-display">
             How Scheme Sathi Works
           </h2>
-          <p className="text-sm text-slate-300">
+          <p className="text-sm text-slate-600 dark:text-slate-300">
             4 simple steps from initial questionnaire to direct bank transfer.
           </p>
         </div>
@@ -465,10 +465,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               desc: 'Get direct official portal links, document checklists, and offline helpline numbers.'
             }
           ].map((item, idx) => (
-            <ParallaxCard key={idx} className="p-6 rounded-3xl bg-[#0C1222]/85 border border-white/10 relative space-y-3 shadow-2xl hover:border-brand-accent/40">
+            <ParallaxCard key={idx} className="p-6 rounded-3xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 relative space-y-3 shadow-lg dark:shadow-2xl hover:border-brand-accent/40">
               <div className="text-3xl font-extrabold text-brand-accent/80 font-display">{item.step}</div>
-              <h3 className="text-base font-bold text-white">{item.title}</h3>
-              <p className="text-xs text-slate-300 leading-relaxed">{item.desc}</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">{item.title}</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{item.desc}</p>
             </ParallaxCard>
           ))}
         </div>
@@ -477,10 +477,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* SECTION 6: FAQ ACCORDION */}
       <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 relative z-20">
         <div className="text-center space-y-3">
-          <span className="badge-pill bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">
+          <span className="badge-pill bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 border border-cyan-500/30">
             Citizen Support
           </span>
-          <h2 className="text-3xl font-extrabold text-white font-display">
+          <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white font-display">
             Frequently Asked Questions
           </h2>
         </div>
@@ -491,17 +491,17 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             return (
               <div
                 key={idx}
-                className="rounded-2xl bg-[#0C1222]/85 border border-white/10 overflow-hidden transition-all shadow-xl"
+                className="rounded-2xl bg-white/95 dark:bg-[#0C1222]/85 border border-slate-200 dark:border-white/10 overflow-hidden transition-all shadow-md dark:shadow-xl"
               >
                 <button
                   onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                  className="w-full p-5 text-left flex items-center justify-between gap-4 text-sm font-bold text-white hover:text-brand-accent transition-colors cursor-pointer"
+                  className="w-full p-5 text-left flex items-center justify-between gap-4 text-sm font-bold text-slate-900 dark:text-white hover:text-brand-accent transition-colors cursor-pointer"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${isOpen ? 'rotate-180 text-brand-accent' : 'text-slate-400'}`} />
                 </button>
                 {isOpen && (
-                  <div className="px-5 pb-5 text-xs text-slate-300 leading-relaxed border-t border-white/10 pt-3">
+                  <div className="px-5 pb-5 text-xs text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-white/10 pt-3">
                     {faq.a}
                   </div>
                 )}
@@ -513,12 +513,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
 
       {/* SECTION 7: FINAL CALL TO ACTION */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-        <div className="p-10 sm:p-16 rounded-3xl bg-gradient-to-tr from-[#141C2E] via-[#0E1524] to-[#122019] border border-brand-accent/40 text-center space-y-6 relative overflow-hidden shadow-2xl">
+        <div className="p-10 sm:p-16 rounded-3xl bg-gradient-to-tr from-orange-50 via-white to-emerald-50 dark:from-[#141C2E] dark:via-[#0E1524] dark:to-[#122019] border border-brand-accent/35 text-center space-y-6 relative overflow-hidden shadow-xl dark:shadow-2xl">
           <div className="max-w-2xl mx-auto space-y-4 relative z-10">
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white font-display">
+            <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white font-display">
               Ready to Claim Your Rightful Welfare Benefits?
             </h2>
-            <p className="text-sm text-slate-300">
+            <p className="text-sm text-slate-600 dark:text-slate-300">
               Join thousands of Indian farmers, students, entrepreneurs, and families finding verified government and private schemes every day.
             </p>
 

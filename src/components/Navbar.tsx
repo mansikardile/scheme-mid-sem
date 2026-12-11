@@ -11,10 +11,13 @@ import {
   ChevronDown,
   Sun,
   Moon,
-  User
+  User,
+  Bell
 } from 'lucide-react';
 import type { UserProfile } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import { NotificationsModal } from './NotificationsModal';
+import grNotifications from '../data/mahadbtGrs.json';
 
 interface NavbarProps {
   user: UserProfile | null;
@@ -23,6 +26,7 @@ interface NavbarProps {
   onNavigate: (view: 'landing' | 'dashboard' | 'saved' | 'profile') => void;
   onLogout: () => void;
   currentView: string;
+  savedSchemesCount?: number;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -31,46 +35,49 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenQuestionnaire,
   onNavigate,
   onLogout,
-  currentView
+  currentView,
+  savedSchemesCount = 0
 }) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
   return (
+    <>
     <header className="sticky top-0 z-50 w-full backdrop-blur-xl bg-white/80 dark:bg-[#0B0F17]/85 border-b border-slate-200/80 dark:border-white/[0.08] transition-colors">
-      {/* Top Notification / Live Ticker Bar */}
-      <div className="bg-gradient-to-r from-brand-accent/15 via-emerald-500/10 to-indigo-500/15 dark:from-brand-accent/20 dark:via-emerald-500/15 dark:to-indigo-500/20 border-b border-slate-200/60 dark:border-white/[0.05] py-1.5 px-4 text-center overflow-hidden">
-        <div className="flex items-center justify-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300">
-          <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-ping" />
-          <span className="text-brand-accent font-semibold">Live Updates:</span>
-          <span className="hidden sm:inline">Union Budget 2026-27 allocations active. Over 350+ Central & State welfare initiatives verified.</span>
-          <span className="sm:hidden">350+ Verified Welfare Schemes Active</span>
+      {/* Top Official Status Bar */}
+      <div className="bg-slate-900 dark:bg-[#070b12] border-b border-slate-800 py-1 px-4 text-center overflow-hidden">
+        <div className="flex items-center justify-center gap-2 text-[11px] font-medium text-slate-300">
+          <span className="flex h-2 w-2 rounded-full bg-emerald-400" />
+          <span className="text-emerald-400 font-semibold">Live Registry:</span>
+          <span className="hidden sm:inline">Union Budget 2026–27 &amp; MahaDBT2 active. Over 3,600+ Central, State &amp; CSR schemes verified.</span>
+          <span className="sm:hidden">3,600+ Verified Welfare Schemes Active</span>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+        <div className="flex items-center justify-between h-16">
           {/* Brand Logo */}
           <div 
             onClick={() => onNavigate(user ? 'dashboard' : 'landing')}
-            className="flex items-center gap-3 cursor-pointer group select-none"
+            className="flex items-center gap-2.5 cursor-pointer group select-none"
           >
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-accent via-amber-500 to-emerald-400 p-[2px] shadow-lg shadow-brand-accent/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-white dark:bg-slate-950 rounded-[14px] flex items-center justify-center">
-                <ShieldCheck className="w-6 h-6 text-brand-accent group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors" />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-accent via-amber-500 to-emerald-400 p-[2px] shadow-md shadow-brand-accent/20 group-hover:scale-105 transition-transform">
+              <div className="w-full h-full bg-white dark:bg-slate-950 rounded-[10px] flex items-center justify-center">
+                <ShieldCheck className="w-5 h-5 text-brand-accent group-hover:text-emerald-500 dark:group-hover:text-emerald-400 transition-colors" />
               </div>
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="text-xl font-extrabold tracking-tight font-display bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 dark:from-white dark:via-slate-100 dark:to-slate-300 bg-clip-text text-transparent">
+                <span className="text-lg font-extrabold tracking-tight font-display bg-gradient-to-r from-slate-900 via-slate-800 to-slate-700 dark:from-white dark:via-slate-100 dark:to-slate-300 bg-clip-text text-transparent">
                   Scheme<span className="text-brand-accent">Sathi</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
                   INDIA
                 </span>
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">
+              <div className="text-[10px] text-slate-500 dark:text-slate-400 font-medium tracking-wide">
                 Universal Welfare & Grant Engine
               </div>
             </div>
@@ -120,6 +127,21 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {/* Right Action Buttons */}
           <div className="hidden md:flex items-center gap-3">
+            {/* GR Notifications Bell */}
+            <button
+              onClick={() => setIsNotificationsOpen(true)}
+              className="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-orange-500 dark:hover:text-orange-400 hover:border-orange-500/40 transition-all shadow-sm"
+              title="GR Notifications & Scheme Updates"
+              aria-label="Open GR notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {grNotifications.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-orange-500 text-white text-[10px] font-bold flex items-center justify-center shadow">
+                  {grNotifications.length > 99 ? '99+' : grNotifications.length}
+                </span>
+              )}
+            </button>
+
             {/* Theme Toggle Button */}
             <button
               onClick={toggleTheme}
@@ -233,6 +255,20 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile menu toggle */}
           <div className="flex md:hidden items-center gap-2">
             <button
+              onClick={() => setIsNotificationsOpen(true)}
+              className="relative p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
+              title="GR Notifications & Updates"
+              aria-label="Open GR notifications"
+            >
+              <Bell className="w-5 h-5" />
+              {grNotifications.length > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-[16px] px-1 rounded-full bg-orange-500 text-white text-[9px] font-bold flex items-center justify-center">
+                  {grNotifications.length > 99 ? '99+' : grNotifications.length}
+                </span>
+              )}
+            </button>
+
+            <button
               onClick={toggleTheme}
               className="p-2 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300"
               title="Toggle Theme"
@@ -334,5 +370,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       )}
     </header>
+    <NotificationsModal
+      isOpen={isNotificationsOpen}
+      onClose={() => setIsNotificationsOpen(false)}
+      savedSchemesCount={savedSchemesCount}
+      onNavigateSaved={user ? () => onNavigate('saved') : undefined}
+    />
+    </>
   );
 };

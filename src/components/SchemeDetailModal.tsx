@@ -40,6 +40,7 @@ interface SchemeDetailModalProps {
   onToggleSave: (schemeId: string) => void;
   onClose: () => void;
   userEmail?: string;
+  userPhone?: string;
   userName?: string;
 }
 
@@ -51,6 +52,7 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
   onToggleSave,
   onClose,
   userEmail,
+  userPhone,
   userName,
 }) => {
   const [activeTab, setActiveTab] = useState<TabType>('overview');
@@ -285,10 +287,27 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
                   <ShieldCheck className="w-4 h-4 text-brand-accent" />
                   About the Scheme / Scholarship Program
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-                  {scheme.detailedDescription || scheme.shortDescription}
-                </p>
+              <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
+                {scheme.detailedDescription || scheme.shortDescription}
+              </p>
+              <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  <strong className="text-slate-700 dark:text-slate-200">Source:</strong>{' '}
+                  {scheme.ministryOrOrganization} •{' '}
+                  <a
+                    href={scheme.officialPortalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline hover:text-brand-accent break-all"
+                  >
+                    {scheme.officialPortalUrl}
+                  </a>
+                </span>
+                <span className="text-amber-700 dark:text-amber-300 font-medium">
+                  Disclaimer: Verify final rules &amp; deadlines on the official portal.
+                </span>
               </div>
+            </div>
 
               {/* Highlights & Scope Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -714,8 +733,8 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
             </div>
           )}
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={() => onToggleSave(scheme.id)}
                 className={`flex-1 sm:flex-none px-4 py-2.5 rounded-xl border text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${

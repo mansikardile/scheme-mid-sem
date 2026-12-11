@@ -11,10 +11,21 @@ import {
   Cpu, 
   ExternalLink,
   ShieldCheck,
-  CheckCircle2
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  UserCheck
 } from 'lucide-react';
 import { ollamaService, type ChatMessage } from '../services/ollamaService';
 import type { UserProfile, Scheme } from '../types';
+import {
+  createSpeechRecognition,
+  isSpeechRecognitionSupported,
+  speakAnnouncement,
+  stopSpeaking,
+  type CallLanguage,
+} from '../utils/speechHelper';
 
 interface ChatBotProps {
   userProfile?: UserProfile | null;
@@ -186,6 +197,13 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
   const [isOllamaReady, setIsOllamaReady] = useState<boolean | null>(null);
   const [activeModel, setActiveModel] = useState<string>('gemini-3.5-flash-lite');
   const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [voiceLang, setVoiceLang] = useState<CallLanguage>('en');
+  const [isListening, setIsListening] = useState(false);
+  const [isVoiceMuted, setIsVoiceMuted] = useState(false);
+  const [voiceInterim, setVoiceInterim] = useState('');
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
+  const recognitionRef = useRef<any>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -223,6 +241,14 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
         inputRef.current?.focus();
         scrollToBottom();
       }, 150);
+    } else {
+      stopSpeaking();
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setIsListening(false);
     }
   }, [isOpen]);
 
@@ -234,9 +260,13 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleSendMessage = async (textToSend?: string) => {
+  const handleSendMessage = async (textToSend?: string, spokenMode = false) => {
     const text = (textToSend || input).trim();
     if (!text || isTyping) return;
+
+    setVoiceError(null);
+    setVoiceInterim('');
+    stopSpeaking();
 
     const userMsg: ChatMessage = {
       id: `usr_${Date.now()}`,
@@ -248,6 +278,13 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
     setMessages(prev => [...prev, userMsg]);
     setInput('');
     setIsTyping(true);
+
+    const langHint =
+      voiceLang === 'hi'
+        ? ' [Please reply concisely in Hindi (हिन्दी).]'
+        : voiceLang === 'mr'
+          ? ' [Please reply concisely in Marathi (मराठी).]'
+          : '';
 
     const botMsgId = `bot_${Date.now()}`;
     let accumulatedText = '';
@@ -265,7 +302,7 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
 
     try {
       const response = await ollamaService.generateChatResponse({
-        userMessage: text,
+        userMessage: `${text}${langHint}`,
         chatHistory: messages,
         userProfile,
         onToken: (token) => {
@@ -280,6 +317,11 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
         matchedSchemes: response.matchedSchemes,
         suggestedFollowUps: response.followUps
       } : m));
+
+      if (spokenMode && !isVoiceMuted && response.replyText) {
+        setSpeakingMsgId(botMsgId);
+        speakAnnouncement(response.replyText, voiceLang, () => setSpeakingMsgId(null));
+      }
     } catch (err) {
       setMessages(prev => [
         ...prev,
@@ -300,26 +342,75 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
     ollamaService.setActiveModel(newModel);
   };
 
+  const toggleVoiceListening = () => {
+    if (isListening) {
+      try {
+        recognitionRef.current?.stop();
+      } catch {
+        // ignore
+      }
+      setIsListening(false);
+      return;
+    }
+
+    if (!isSpeechRecognitionSupported()) {
+      setVoiceError('Microphone speech input is not supported in this browser. Please type below.');
+      return;
+    }
+
+    stopSpeaking();
+    setVoiceError(null);
+
+    const rec = createSpeechRecognition(
+      voiceLang,
+      (transcript, isFinal) => {
+        if (isFinal) {
+          setIsListening(false);
+          void handleSendMessage(transcript, true);
+        } else {
+          setVoiceInterim(transcript);
+        }
+      },
+      (err) => {
+        setIsListening(false);
+        if (err === 'not-allowed') {
+          setVoiceError('Microphone permission denied. Allow mic access or type below.');
+        } else if (err !== 'aborted' && err !== 'no-speech') {
+          setVoiceError(`Voice input note: ${err}`);
+        }
+      },
+      () => {
+        setIsListening(false);
+      }
+    );
+
+    if (rec) {
+      recognitionRef.current = rec;
+      setIsListening(true);
+      rec.start();
+    }
+  };
+
   return (
     <>
-      {/* Floating Chat Trigger Widget Button */}
+      {/* Unified Floating Chat & Voice Trigger Button */}
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-6 right-6 z-40 p-3.5 sm:p-4 rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-2xl shadow-emerald-600/40 hover:shadow-emerald-600/60 hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-3 cursor-pointer group border border-white/20"
-          title="Open Scheme Sathi AI Advisor"
+          className="fixed bottom-4 right-4 z-40 px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-xl shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:scale-105 active:scale-95 transition-all duration-300 flex items-center gap-2.5 cursor-pointer group border border-white/20"
+          title="Open Scheme Sathi AI (Speak or Type)"
         >
-          <div className="relative">
-            <Bot className="w-6 h-6 animate-bounce" />
-            <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-300 border-2 border-white animate-pulse" />
+          <div className="relative flex items-center">
+            <Bot className="w-5 h-5" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-300 border border-white animate-pulse" />
           </div>
           <div className="text-left hidden sm:block">
             <div className="text-xs font-black flex items-center gap-1">
               <span>Scheme Sathi AI</span>
               <Sparkles className="w-3 h-3 text-amber-300" />
             </div>
-            <div className="text-[10px] text-white/80 font-medium">
-              Powered by Gemini Flash-Lite
+            <div className="text-[10px] text-white/85 font-medium">
+              Speak or Type • EN / हिं / मर
             </div>
           </div>
         </button>
@@ -329,7 +420,7 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
       {isOpen && (
         <div 
           data-lenis-prevent
-          className="fixed bottom-3 sm:bottom-6 right-2 sm:right-6 z-50 w-[95vw] sm:w-[460px] h-[640px] max-h-[90vh] rounded-3xl bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-900/40 dark:shadow-black flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
+          className="fixed inset-x-2 bottom-2 sm:inset-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[450px] h-[82dvh] sm:h-[640px] max-h-[90dvh] rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c1220] border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-900/40 dark:shadow-black flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-5 duration-300"
         >
           {/* Header */}
           <div className="p-4 bg-gradient-to-r from-emerald-600 via-teal-700 to-slate-900 text-white flex items-center justify-between shrink-0 shadow-md">
@@ -372,7 +463,32 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
               </div>
             </div>
 
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
+              <div className="flex items-center bg-black/25 rounded-lg p-0.5 border border-white/15 mr-0.5">
+                {(['en', 'hi', 'mr'] as CallLanguage[]).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => setVoiceLang(code)}
+                    className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase cursor-pointer transition-all ${
+                      voiceLang === code ? 'bg-emerald-500 text-white' : 'text-white/75 hover:text-white'
+                    }`}
+                  >
+                    {code === 'en' ? 'EN' : code === 'hi' ? 'हिं' : 'मर'}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!isVoiceMuted) stopSpeaking();
+                  setIsVoiceMuted(!isVoiceMuted);
+                }}
+                className="p-1.5 rounded-xl hover:bg-white/10 text-white/80 hover:text-white transition-colors cursor-pointer"
+                title={isVoiceMuted ? 'Unmute Voice Replies' : 'Mute Voice Replies'}
+              >
+                {isVoiceMuted ? <VolumeX className="w-4 h-4 text-amber-300" /> : <Volume2 className="w-4 h-4" />}
+              </button>
               <button
                 onClick={() => {
                   const userName = userProfile?.fullName ? userProfile.fullName.split(' ')[0] : 'Citizen';
@@ -398,6 +514,23 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
                 <X className="w-5 h-5" />
               </button>
             </div>
+          </div>
+
+          {/* Loaded Profile Memory Strip */}
+          <div className="px-3.5 py-1.5 bg-emerald-50 dark:bg-emerald-950/30 border-b border-emerald-200/70 dark:border-emerald-500/20 flex items-center gap-1.5 text-[10px] text-emerald-800 dark:text-emerald-300 overflow-x-auto shrink-0">
+            <span className="inline-flex items-center gap-1 font-bold shrink-0">
+              <UserCheck className="w-3 h-3" />
+              Memory:
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 font-semibold capitalize shrink-0">
+              {(userProfile?.selectedCategory || 'student').replace('_', ' ')}
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 font-semibold shrink-0">
+              {userProfile?.answers?.state || 'Maharashtra'}
+            </span>
+            <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-500/30 font-semibold shrink-0">
+              {userProfile?.answers?.casteCategory || 'General'}
+            </span>
           </div>
 
           {/* Chat Messages Scrollable Area */}
@@ -502,9 +635,39 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
                     </div>
                   )}
 
-                  <span className="text-[9px] text-slate-400 px-1 font-medium">
-                    {msg.timestamp}
-                  </span>
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="text-[9px] text-slate-400 font-medium">
+                      {msg.timestamp}
+                    </span>
+                    {!isUser && msg.text && msg.text !== '...' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (speakingMsgId === msg.id) {
+                            stopSpeaking();
+                            setSpeakingMsgId(null);
+                          } else {
+                            setSpeakingMsgId(msg.id);
+                            speakAnnouncement(msg.text, voiceLang, () => setSpeakingMsgId(null));
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                        title={speakingMsgId === msg.id ? 'Stop speaking' : 'Listen to this reply'}
+                      >
+                        {speakingMsgId === msg.id ? (
+                          <>
+                            <VolumeX className="w-3 h-3" />
+                            <span>Stop</span>
+                          </>
+                        ) : (
+                          <>
+                            <Volume2 className="w-3 h-3" />
+                            <span>Listen</span>
+                          </>
+                        )}
+                      </button>
+                    )}
+                  </div>
                 </div>
               );
             })}
@@ -520,8 +683,18 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Chat Input Bar */}
-          <div className="p-3 bg-white dark:bg-[#0c1220] border-t border-slate-200 dark:border-white/10 shrink-0">
+          {/* Chat Input Bar (Speak or Type) */}
+          <div className="p-3 bg-white dark:bg-[#0c1220] border-t border-slate-200 dark:border-white/10 shrink-0 space-y-1.5">
+            {voiceInterim && (
+              <div className="px-3 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-700 dark:text-emerald-300 italic truncate">
+                🎙️ {voiceInterim}...
+              </div>
+            )}
+            {voiceError && (
+              <div className="px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/25 text-[11px] text-amber-700 dark:text-amber-300">
+                {voiceError}
+              </div>
+            )}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -529,23 +702,44 @@ export const ChatBot: React.FC<ChatBotProps> = ({ userProfile, onSelectScheme })
               }}
               className="flex items-center gap-2"
             >
+              <button
+                type="button"
+                onClick={toggleVoiceListening}
+                disabled={isTyping}
+                className={`p-2.5 rounded-2xl transition-all cursor-pointer shrink-0 ${
+                  isListening
+                    ? 'bg-rose-600 text-white animate-pulse shadow-md shadow-rose-600/30'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-500/15 hover:text-emerald-600 dark:hover:text-emerald-400 border border-slate-200 dark:border-white/10'
+                }`}
+                title={isListening ? 'Stop Listening' : 'Speak your question'}
+              >
+                {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </button>
               <input
                 ref={inputRef}
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about schemes, eligibility, certificates..."
+                placeholder={
+                  isListening
+                    ? 'Listening...'
+                    : voiceLang === 'hi'
+                      ? 'यहाँ बोलें या लिखें...'
+                      : voiceLang === 'mr'
+                        ? 'येथे बोला किंवा टाइप करा...'
+                        : 'Speak or type about schemes...'
+                }
                 className="flex-1 px-4 py-2.5 rounded-2xl glass-input text-xs text-slate-900 dark:text-white focus:border-emerald-500 outline-none"
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isTyping}
-                className="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white disabled:opacity-40 hover:scale-105 active:scale-95 transition-all shadow-md shadow-emerald-600/20 cursor-pointer"
+                className="p-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white disabled:opacity-40 hover:scale-105 active:scale-95 transition-all shadow-md shadow-emerald-600/20 cursor-pointer shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
             </form>
-            <div className="text-[10px] text-slate-400 mt-1.5 text-center flex items-center justify-center gap-1 font-medium">
+            <div className="text-[10px] text-slate-400 text-center flex items-center justify-center gap-1 font-medium">
               <Cpu className="w-3 h-3 text-emerald-500" />
               <span>Powered by Gemini API ({activeModel})</span>
             </div>
