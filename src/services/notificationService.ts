@@ -184,6 +184,49 @@ export function downloadSchemeCalendarReminder(scheme: Scheme): { reminderDate: 
   return { reminderDate: start, isExactDeadline };
 }
 
+/**
+ * Open Google Calendar with a pre-filled reminder event for this scheme.
+ */
+export function openGoogleCalendarReminder(scheme: Scheme): {
+  reminderDate: Date;
+  isExactDeadline: boolean;
+  url: string;
+} {
+  const { date: start, isExactDeadline } = resolveReminderDate(scheme.deadline);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+
+  const docsList = (scheme.requiredDocuments || [])
+    .slice(0, 5)
+    .map(d => `- ${d.name}${d.mandatory ? ' (Mandatory)' : ''}`)
+    .join('\n');
+
+  const details = [
+    `Scheme: ${scheme.title}`,
+    `Ministry/Org: ${scheme.ministryOrOrganization}`,
+    `Benefit: ${scheme.financialBenefitText}`,
+    `Deadline: ${scheme.deadline || 'Ongoing'}`,
+    docsList ? `Key Documents:\n${docsList}` : '',
+    `Apply Official Portal: ${scheme.officialPortalUrl}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: `Apply Reminder: ${scheme.title}`,
+    dates: `${formatIcsUtc(start)}/${formatIcsUtc(end)}`,
+    details,
+    location: scheme.officialPortalUrl || '',
+  });
+
+  const url = `https://calendar.google.com/calendar/render?${params.toString()}`;
+  if (typeof window !== 'undefined') {
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  return { reminderDate: start, isExactDeadline, url };
+}
+
 export async function sendSchemeBackendNotification(
   scheme: Scheme,
   channel: 'email' | 'sms' | 'both',

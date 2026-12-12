@@ -33,7 +33,7 @@ import type { CategoryType, MatchResult, UserProfile } from '../types';
 import { storageService } from '../lib/supabase';
 import { SchemeDetailModal } from './SchemeDetailModal';
 import {
-  downloadSchemeCalendarReminder,
+  openGoogleCalendarReminder,
   getNotificationPrefs,
   requestBrowserNotificationPermission,
   sendBrowserNotification,
@@ -648,11 +648,12 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                 <>
                                   <button
                                     onClick={async () => {
-                                      const { reminderDate } = downloadSchemeCalendarReminder(item.scheme);
-                                      setNotifyBanner(`Calendar reminder (.ics) downloaded for "${item.scheme.title}" (${reminderDate.toLocaleDateString()}). Open it to add to your phone calendar.`);
+                                      const { reminderDate } = openGoogleCalendarReminder(item.scheme);
+                                      const res = await sendSchemeEmailAlert(item.scheme, user.email, user.fullName);
+                                      setNotifyBanner(`Google Calendar opened for "${item.scheme.title}" (${reminderDate.toLocaleDateString()}) • ${res.message}`);
                                     }}
                                     className="p-1.5 rounded-lg border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
-                                    title="Download Phone Calendar Reminder (.ics)"
+                                    title="Add to Google Calendar & Send Email Reminder"
                                   >
                                     <CalendarPlus className="w-3.5 h-3.5" />
                                   </button>

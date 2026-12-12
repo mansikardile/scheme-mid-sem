@@ -29,7 +29,7 @@ import {
 import type { MatchResult } from '../types';
 import { schemeService, type LiveSchemeEnrichment } from '../services/schemeService';
 import {
-  downloadSchemeCalendarReminder,
+  openGoogleCalendarReminder,
   sendBrowserNotification,
   sendSchemeEmailAlert,
 } from '../services/notificationService';
@@ -749,19 +749,27 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
 
               <button
                 onClick={async () => {
-                  const { reminderDate, isExactDeadline } = downloadSchemeCalendarReminder(scheme);
+                  const { reminderDate, isExactDeadline } = openGoogleCalendarReminder(scheme);
                   await sendBrowserNotification(
                     `Reminder Set: ${scheme.title}`,
-                    `Calendar alert scheduled for ${reminderDate.toLocaleDateString()}. Open the downloaded .ics file to add it to your phone.`
+                    `Google Calendar reminder prepared for ${reminderDate.toLocaleDateString()}.`
                   );
+                  let emailText = '';
+                  if (userEmail) {
+                    setSendingEmail(true);
+                    const res = await sendSchemeEmailAlert(scheme, userEmail, userName);
+                    setSendingEmail(false);
+                    emailText = ` • ${res.message}`;
+                  }
                   setAlertFeedback(
-                    isExactDeadline
-                      ? `Calendar reminder (.ics) downloaded for ${reminderDate.toLocaleDateString()} — open it to sync with your phone calendar.`
-                      : `Calendar reminder (.ics) downloaded for ${reminderDate.toLocaleDateString()} (7-day follow-up).`
+                    (isExactDeadline
+                      ? `Google Calendar event opened for ${reminderDate.toLocaleDateString()} (2 days before deadline)`
+                      : `Google Calendar event opened for ${reminderDate.toLocaleDateString()} (7-day follow-up)`) +
+                      emailText
                   );
                 }}
                 className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-                title="Download .ics calendar reminder for phone notifications"
+                title="Add to Google Calendar & send email reminder"
               >
                 <CalendarPlus className="w-4 h-4" />
                 <span>Remind Me</span>
