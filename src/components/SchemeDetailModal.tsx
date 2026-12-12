@@ -29,7 +29,6 @@ import {
 import type { MatchResult } from '../types';
 import { schemeService, type LiveSchemeEnrichment } from '../services/schemeService';
 import {
-  openGoogleCalendarReminder,
   sendBrowserNotification,
   sendSchemeEmailAlert,
 } from '../services/notificationService';
@@ -748,31 +747,26 @@ export const SchemeDetailModal: React.FC<SchemeDetailModalProps> = ({
               </button>
 
               <button
+                disabled={sendingEmail}
                 onClick={async () => {
-                  const { reminderDate, isExactDeadline } = openGoogleCalendarReminder(scheme);
+                  setSendingEmail(true);
+                  const res = await sendSchemeEmailAlert(scheme, userEmail, userName);
+                  setSendingEmail(false);
                   await sendBrowserNotification(
-                    `Reminder Set: ${scheme.title}`,
-                    `Google Calendar reminder prepared for ${reminderDate.toLocaleDateString()}.`
+                    `Reminder Sent: ${scheme.title}`,
+                    `Calendar invite & email reminder sent to ${userEmail || 'your registered email'}.`
                   );
-                  let emailText = '';
-                  if (userEmail) {
-                    setSendingEmail(true);
-                    const res = await sendSchemeEmailAlert(scheme, userEmail, userName);
-                    setSendingEmail(false);
-                    emailText = ` • ${res.message}`;
-                  }
                   setAlertFeedback(
-                    (isExactDeadline
-                      ? `Google Calendar event opened for ${reminderDate.toLocaleDateString()} (2 days before deadline)`
-                      : `Google Calendar event opened for ${reminderDate.toLocaleDateString()} (7-day follow-up)`) +
-                      emailText
+                    res.status === 'sent_backend'
+                      ? `Calendar invite & email reminder sent to ${userEmail || 'your registered email'} — it will sync with your Google Calendar automatically.`
+                      : res.message
                   );
                 }}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
-                title="Add to Google Calendar & send email reminder"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-sm disabled:opacity-60"
+                title="Send calendar invite & reminder to your registered email"
               >
                 <CalendarPlus className="w-4 h-4" />
-                <span>Remind Me</span>
+                <span>{sendingEmail ? 'Scheduling...' : 'Remind Me'}</span>
               </button>
 
               <button

@@ -33,7 +33,6 @@ import type { CategoryType, MatchResult, UserProfile } from '../types';
 import { storageService } from '../lib/supabase';
 import { SchemeDetailModal } from './SchemeDetailModal';
 import {
-  openGoogleCalendarReminder,
   getNotificationPrefs,
   requestBrowserNotificationPermission,
   sendBrowserNotification,
@@ -648,12 +647,15 @@ export const Dashboard: React.FC<DashboardProps> = ({
                                 <>
                                   <button
                                     onClick={async () => {
-                                      const { reminderDate } = openGoogleCalendarReminder(item.scheme);
                                       const res = await sendSchemeEmailAlert(item.scheme, user.email, user.fullName);
-                                      setNotifyBanner(`Google Calendar opened for "${item.scheme.title}" (${reminderDate.toLocaleDateString()}) • ${res.message}`);
+                                      setNotifyBanner(
+                                        res.status === 'sent_backend'
+                                          ? `Calendar invite & email reminder sent to ${user.email} for "${item.scheme.title}".`
+                                          : res.message
+                                      );
                                     }}
                                     className="p-1.5 rounded-lg border bg-slate-100 dark:bg-slate-900 border-slate-200 dark:border-white/10 text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-all cursor-pointer"
-                                    title="Add to Google Calendar & Send Email Reminder"
+                                    title="Send Calendar Invite & Email Reminder"
                                   >
                                     <CalendarPlus className="w-3.5 h-3.5" />
                                   </button>

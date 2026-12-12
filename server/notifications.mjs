@@ -42,6 +42,95 @@ function normalizeIndianPhone(rawPhone) {
   return digits;
 }
 
+function resolveReminderDate(deadline) {
+  if (deadline && !/ongoing|open|rolling|n\/a/i.test(deadline)) {
+    const parsed = new Date(deadline);
+    if (!Number.isNaN(parsed.getTime()) && parsed.getTime() > Date.now() - 86400000) {
+      const reminder = new Date(parsed);
+      reminder.setDate(reminder.getDate() - 2);
+      if (reminder.getTime() < Date.now()) {
+        reminder.setTime(Date.now() + 86400000);
+      }
+      reminder.setUTCHours(4, 30, 0, 0); // 10:00 AM IST
+      return reminder;
+    }
+  }
+  const fallback = new Date();
+  fallback.setDate(fallback.getDate() + 7);
+  fallback.setUTCHours(4, 30, 0, 0); // 10:00 AM IST
+  return fallback;
+}
+
+function formatIcsUtc(date) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return (
+    `${date.getUTCFullYear()}` +
+    `${pad(date.getUTCMonth() + 1)}` +
+    `${pad(date.getUTCDate())}T` +
+    `${pad(date.getUTCHours())}` +
+    `${pad(date.getUTCMinutes())}` +
+    `${pad(date.getUTCSeconds())}Z`
+  );
+}
+
+function escapeIcsText(text = '') {
+  return String(text)
+    .replace(/\\/g, '\\\\')
+    .replace(/\r?\n/g, '\\n')
+    .replace(/,/g, '\\,')
+    .replace(/;/g, '\\;');
+}
+
+function buildCalendarInvite({ toEmail, toName, fromEmail, scheme }) {
+  const start = resolveReminderDate(scheme.deadline);
+  const end = new Date(start.getTime() + 30 * 60 * 1000);
+  const docsText = (scheme.requiredDocuments || [])
+    .slice(0, 5)
+    .map((d) => `- ${d.name}${d.mandatory ? ' (Mandatory)' : ''}`)
+    .join('\n');
+
+  const description = [
+    `Scheme: ${scheme.title}`,
+    `Ministry/Org: ${scheme.ministryOrOrganization || 'Government / CSR'}`,
+    `Benefit: ${scheme.financialBenefitText || 'See portal'}`,
+    `Deadline: ${scheme.deadline || 'Ongoing'}`,
+    docsText ? `Key Documents:\n${docsText}` : '',
+    `Apply Official Portal: ${scheme.officialPortalUrl || 'https://www.myscheme.gov.in'}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+
+  const content = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Scheme Sathi//Welfare Reminder//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:REQUEST',
+    'BEGIN:VEVENT',
+    `UID:${scheme.id || 'scheme'}-${Date.now()}@schemesathi.in`,
+    `DTSTAMP:${formatIcsUtc(new Date())}`,
+    `DTSTART:${formatIcsUtc(start)}`,
+    `DTEND:${formatIcsUtc(end)}`,
+    `ORGANIZER;CN="Scheme Sathi":mailto:${fromEmail}`,
+    `ATTENDEE;CN="${escapeIcsText(toName || toEmail)}";ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:${toEmail}`,
+    `SUMMARY:${escapeIcsText(`Apply Reminder: ${scheme.title}`)}`,
+    `DESCRIPTION:${escapeIcsText(description)}`,
+    `LOCATION:${escapeIcsText(scheme.officialPortalUrl || 'Online Portal')}`,
+    `URL:${scheme.officialPortalUrl || 'https://www.myscheme.gov.in'}`,
+    'STATUS:CONFIRMED',
+    'SEQUENCE:0',
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    `DESCRIPTION:${escapeIcsText(`Reminder to apply for ${scheme.title}`)}`,
+    'TRIGGER:-PT1H',
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ].join('\r\n');
+
+  return { content, reminderDate: start };
+}
+
 async function sendRealEmail({ toEmail, toName, scheme }) {
   const smtp = getSmtpConfig();
   if (!smtp.configured) {
@@ -102,15 +191,27 @@ async function sendRealEmail({ toEmail, toName, scheme }) {
     </div>
   `;
 
+  const { content: icsContent, reminderDate } = buildCalendarInvite({
+    toEmail,
+    toName,
+    fromEmail: smtp.from,
+    scheme,
+  });
+
   await transporter.sendMail({
     from: `"Scheme Sathi" <${smtp.from}>`,
     to: toEmail,
-    subject: `Scheme Sathi Alert: ${scheme.title}`,
+    subject: `Scheme Sathi Reminder: ${scheme.title}`,
     text: textBody,
     html: htmlBody,
+    icalEvent: {
+      filename: 'scheme-reminder.ics',
+      method: 'request',
+      content: icsContent,
+    },
   });
 
-  return { sent: true, to: toEmail };
+  return { sent: true, to: toEmail, reminderDate: reminderDate.toISOString() };
 }
 
 async function sendRealSms({ toPhone, scheme }) {
